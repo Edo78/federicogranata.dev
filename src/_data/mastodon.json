@@ -1,7 +1,40 @@
 {
   "version": 1,
-  "initializedAt": null,
-  "instance": null,
-  "accountId": null,
-  "posts": {}
+  "initializedAt": "2026-11-29T22:19:14.372Z",
+  "instance": "https://mastodon.uno",
+  "accountId": "117701782348629245",
+  "posts": {
+    "anatomia-di-un-blog-che-finalmente-serve-a-scrivere": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/tecnologia/anatomia-di-un-blog-che-finalmente-serve-a-scrivere/"
+    },
+    "tra-le-stelle": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/narrativa/tra-le-stelle/"
+    },
+    "l’alba-di-una-nuova-era-di-nuovo": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/opinioni/l%E2%80%99alba-di-una-nuova-era-di-nuovo/"
+    },
+    "scrivo-non-solo-post": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/narrativa/scrivo-non-solo-post/"
+    },
+    "domotica-e-come-implementarla": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/tecnologia/domotica-e-come-implementarla/"
+    },
+    "creare-prototipi-e-non-solo": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/tecnologia/creare-prototipi-e-non-solo/"
+    },
+    "lalba-di-una-nuova-era": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/opinioni/lalba-di-una-nuova-era/"
+    },
+    "appunti-elettronici": {
+      "state": "baseline",
+      "articleUrl": "https://blog.federicogranata.dev/tecnologia/appunti-elettronici/"
+    }
+  }
 }
