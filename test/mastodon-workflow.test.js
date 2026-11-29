@@ -26,6 +26,7 @@ function fixture({ production = true, initialized = false, stale = false, putFai
       let ok = true;
       if (url === "https://blog.example/mastodon-posts.json") value = manifest;
       else if (url.endsWith("/verify_credentials")) value = { id: "12", username: "bot" };
+      else if (url.includes("/accounts/12/statuses?")) value = [];
       else if (url.includes("api.github.com")) {
         if (init.method === "PUT") {
           ok = !putFails;
@@ -36,7 +37,7 @@ function fixture({ production = true, initialized = false, stale = false, putFai
       return { ok, status: ok ? 200 : 409, json: async () => value };
     },
   };
-  return { options, calls, ancestors };
+  return { options, calls, ancestors, registry, manifest };
 }
 
 test("workflow reads production, baselines on main, and explicitly rebuilds main", async () => {
@@ -84,4 +85,28 @@ test("GitHub conflicts are not overwritten and rebuild failures are reported", a
   assert.equal(conflicted.calls.filter(call => call.method === "PUT").length, 1);
   const failedHook = fixture({ hookFails: true });
   await assert.rejects(main(failedHook.options), /rebuild request failed/);
+});
+
+test("simultaneous publication and rebuild failures preserve both errors in the CLI message", async () => {
+  for (const networkFailure of [false, true]) {
+    const { options, registry, manifest } = fixture({ initialized: true, stale: true, hookFails: true });
+    registry.posts.article = { state: "pending", articleUrl: "https://blog.example/article/",
+      title: "Article", startedAt: "2000-01-01T00:00:00Z", idempotencyKey: "saved" };
+    manifest.posts = [{ id: "article", title: "Article", url: "https://blog.example/article/", date: "2000-01-01" }];
+    if (networkFailure) {
+      const request = options.request;
+      options.request = (url, init) => {
+        if (String(url).includes("build_hooks")) throw new Error("Build hook network failure");
+        return request(url, init);
+      };
+    }
+    await assert.rejects(main(options), error => {
+      assert.ok(error instanceof AggregateError);
+      assert.match(error.message, /manual reconciliation/);
+      assert.match(error.message, networkFailure ? /Build hook network failure/ : /rebuild request failed/);
+      assert.equal(error.errors.length, 2);
+      assert.match(error.errors[0].message, /manual reconciliation/);
+      return true;
+    });
+  }
 });

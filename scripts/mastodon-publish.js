@@ -45,6 +45,7 @@ async function main({ env = process.env, request = fetch, siteUrl = site.url,
   let sha = file.sha;
   let changed = false;
   const needsRebuild = manifest.registryHash !== registryHash(registry);
+  let publicationError;
   try {
     const result = await syncPublications({
       manifest, registry, instance, account, client,
@@ -64,8 +65,13 @@ async function main({ env = process.env, request = fetch, siteUrl = site.url,
       },
     });
     log(`Mastodon: ${result.baseline} baseline entries, ${result.published} announcements recorded`);
-  } finally {
-    if (changed || needsRebuild) {
+  } catch (error) {
+    publicationError = error;
+  }
+
+  let rebuildError;
+  if (changed || needsRebuild) {
+    try {
       // GITHUB_TOKEN writes do not trigger other GitHub workflows. Explicitly
       // rebuild the production site so its static discussion links catch up.
       const response = await request(hook, {
@@ -74,8 +80,16 @@ async function main({ env = process.env, request = fetch, siteUrl = site.url,
         body: "{}",
       });
       if (!response.ok) throw new Error(`Netlify rebuild request failed (${response.status})`);
+    } catch (error) {
+      rebuildError = error;
     }
   }
+  if (publicationError && rebuildError) {
+    throw new AggregateError([publicationError, rebuildError],
+      `Publication failed: ${publicationError.message}; Rebuild failed: ${rebuildError.message}`);
+  }
+  if (publicationError) throw publicationError;
+  if (rebuildError) throw rebuildError;
 }
 
 module.exports = { main };

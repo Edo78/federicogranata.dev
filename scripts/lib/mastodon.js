@@ -68,7 +68,8 @@ function createMastodonClient(instance, token, request = fetch) {
   };
 }
 
-async function syncPublications({ manifest, registry, instance, account, client, save, now = new Date() }) {
+async function syncPublications({ manifest, registry, instance, account, client, save, clock = () => new Date() }) {
+  const now = clock();
   const origin = instanceOrigin(instance);
   if (!/^\d+$/.test(account.id)) throw new Error("Invalid bot account ID");
   if (registry.version !== 1 || !registry.posts || typeof registry.posts !== "object" || Array.isArray(registry.posts)) {
@@ -105,7 +106,7 @@ async function syncPublications({ manifest, registry, instance, account, client,
     if (!entry) {
       entry = registry.posts[post.id] = {
         state: "pending", articleUrl: post.url, title: post.title,
-        startedAt: now.toISOString(), idempotencyKey: idempotencyKey(post.id),
+        startedAt: clock().toISOString(), idempotencyKey: idempotencyKey(post.id),
       };
       await save(registry);
     }
@@ -113,7 +114,7 @@ async function syncPublications({ manifest, registry, instance, account, client,
     if (!status) {
       // The API retains idempotency keys for up to an hour. Beyond that window,
       // an ambiguous old attempt needs reconciliation, not an automatic repost.
-      if (recovering && now - new Date(entry.startedAt) >= 50 * 60 * 1000) {
+      if (recovering && clock() - new Date(entry.startedAt) >= 50 * 60 * 1000) {
         throw new Error(`Unresolved old publication for ${post.id}; manual reconciliation required`);
       }
       status = await client.publish({ title: entry.title, url: entry.articleUrl }, entry.idempotencyKey);

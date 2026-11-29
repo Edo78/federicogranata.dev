@@ -16,7 +16,7 @@ function setup(registry = initialized(), posts = [post], overrides = {}) {
   const saves = [];
   const publications = [];
   const input = {
-    manifest: { posts }, registry, instance, account, now,
+    manifest: { posts }, registry, instance, account, clock: () => now,
     client: {
       findExisting: async () => null,
       publish: async (...args) => { publications.push(args); return posted; },
@@ -67,6 +67,36 @@ test("recent ambiguous attempts reuse the saved idempotency key and original tex
   const { input, publications } = setup(registry);
   await syncPublications(input);
   assert.deepEqual(publications[0], [{ title: "Original", url: post.url }, "saved"]);
+});
+
+test("recovery checks the current clock after timeline lookup crosses the retry deadline", async () => {
+  const registry = initialized();
+  registry.posts.a = { state: "pending", articleUrl: post.url, title: post.title,
+    startedAt: "2026-11-29T11:10:10Z", idempotencyKey: "saved" };
+  let current = now;
+  const { input, publications } = setup(registry, [post], {
+    findExisting: async () => {
+      current = new Date("2026-11-29T12:00:19Z");
+      return null;
+    },
+  });
+  input.clock = () => current;
+  await assert.rejects(syncPublications(input), /manual reconciliation/);
+  assert.equal(publications.length, 0);
+  assert.equal(registry.posts.a.state, "pending");
+});
+
+test("new publication intents use their creation time, not the start of a long batch", async () => {
+  let current = now;
+  const { input, saves } = setup(initialized(), [{ ...post, id: "archived", archived: true }, post]);
+  input.clock = () => current;
+  const save = input.save;
+  input.save = async value => {
+    await save(value);
+    current = new Date("2026-11-29T12:05:00Z");
+  };
+  await syncPublications(input);
+  assert.equal(saves[1].posts.a.startedAt, "2026-11-29T12:05:00.000Z");
 });
 
 test("old unresolved attempts and bot account changes fail without creating duplicates", async () => {
