@@ -11,7 +11,7 @@ test("every category and topic archive exposes its category feed, including pinn
     const html = fs.readFileSync(file, "utf8");
     if (!html.includes('class="archive-section"') || file === path.join(OUTPUT_DIR, "index.html")) continue;
     const relative = path.relative(OUTPUT_DIR, file).split(path.sep);
-    if (relative.length < 2) continue;
+    if (relative.length < 2 || relative[0] === "page") continue;
     const category = relative[0];
     assert.ok(html.includes(`<a href="/${category}/feed.xml"`), `${file} must show its category feed`);
     archives++;
