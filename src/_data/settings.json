@@ -76,6 +76,15 @@
         },
         {
           "name": "3d-printing"
+        },
+        {
+          "name": "blog"
+        },
+        {
+          "name": "eleventy"
+        },
+        {
+          "name": "architettura-software"
         }
       ]
     },
