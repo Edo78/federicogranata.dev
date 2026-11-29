@@ -14,6 +14,12 @@ backend:
   base_url: https://api.netlify.com
   auth_endpoint: auth
   site_domain: {{ env.CMS_OAUTH_SITE_DOMAIN | yamlScalar | safe }}
+  commit_messages:
+    create: {% raw %}'content: create {{collection}} "{{slug}}"'{% endraw %}
+    update: {% raw %}'content: update {{collection}} "{{slug}}"'{% endraw %}
+    delete: {% raw %}'content: delete {{collection}} "{{slug}}"'{% endraw %}
+    uploadMedia: {% raw %}'content: upload "{{path}}"'{% endraw %}
+    deleteMedia: {% raw %}'content: delete "{{path}}"'{% endraw %}
 
 site_url: {{ (env.CMS_SITE_URL or settings.site.url) | yamlScalar | safe }}
 
