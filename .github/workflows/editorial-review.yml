@@ -1,0 +1,61 @@
+name: editorial-review
+
+on:
+  schedule:
+    # First day of every month at 06:00 UTC.
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  stale-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Collect stale posts
+        id: collect
+        run: |
+          body=$(node scripts/editorial-review.js 2>/tmp/stats.json)
+          count=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/stats.json','utf8')).count)")
+          {
+            echo "count=$count"
+            echo 'body<<BODY_EOF'
+            echo "$body"
+            echo 'BODY_EOF'
+          } >> "$GITHUB_OUTPUT"
+      - name: Ensure editorial-review label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create editorial-review \
+            --description "Articoli che richiedono una revisione editoriale" \
+            --color F9D57A \
+            --force
+      - name: Upsert editorial-review issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: ${{ steps.collect.outputs.body }}
+          COUNT: ${{ steps.collect.outputs.count }}
+        run: |
+          title="Articoli da verificare"
+          existing=$(gh issue list --label editorial-review --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ "$COUNT" = "0" ]; then
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "$BODY"
+              gh issue close "$existing" --comment "Lista vuota — chiudo."
+            fi
+            exit 0
+          fi
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body "$BODY"
+          else
+            gh issue create --title "$title" --label editorial-review --body "$BODY"
+          fi
