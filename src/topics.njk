@@ -32,7 +32,6 @@ eleventyComputed:
   {% include "partials/pinned.njk" %}
 {% endif %}
 
-{% if topicPage.posts | length or not topicPage.pinnedPost %}
 <section class="archive-section">
   <div class="archive-heading">
     <div>
@@ -40,8 +39,12 @@ eleventyComputed:
       {% if topicPage.pageIndex == 0 %}<h2 class="section-title">Note su {{ topicPage.topic.name }}</h2>
       {% else %}<h1 class="section-title">Note su {{ topicPage.topic.name }}</h1>{% endif %}
     </div>
-    <span class="meta-line">{{ topicPage.totalPosts }} {% if topicPage.totalPosts == 1 %}articolo{% else %}articoli{% endif %}</span>
+    <div class="archive-stats">
+      <span class="meta-line">{{ topicPage.totalPosts }} {% if topicPage.totalPosts == 1 %}articolo{% else %}articoli{% endif %}</span>
+      <a href="/{{ topicPage.category.slug }}/feed.xml" class="read-more">Feed Atom · {{ topicPage.category.name }}</a>
+    </div>
   </div>
+  {% if topicPage.posts | length or not topicPage.pinnedPost %}
   {% if topicPage.totalPosts == 0 %}
     <div class="empty-panel border border-border p-6 sm:p-8">
       <p class="quiet-note">Non ci sono ancora articoli pubblicati su questo topic. Puoi esplorare gli altri topic o tornare alla sezione <a href="/{{ topicPage.category.slug }}/" class="text-link">{{ topicPage.category.name }}</a>.</p>
@@ -53,8 +56,8 @@ eleventyComputed:
       {% for post in topicPage.posts %}{% postCard post, cardHeadingLevel %}{% endfor %}
     </div>
   {% endif %}
-</section>
 {% endif %}
+</section>
 
 {% if topicPage.totalPages > 1 %}
 <nav class="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Paginazione">
