@@ -37,11 +37,11 @@
       "articleUrl": "https://blog.federicogranata.dev/tecnologia/appunti-elettronici/"
     },
     "un-cms-che-si-configura-da-solo-o-quasi": {
-      "state": "pending",
+      "state": "posted",
       "articleUrl": "https://blog.federicogranata.dev/tecnologia/un-cms-che-si-configura-da-solo-o-quasi/",
-      "title": "Un CMS che si configura da solo. O quasi.",
-      "startedAt": "2026-11-29T22:50:23.631Z",
-      "idempotencyKey": "0b6ad06f7a963ab066ac02c8fc693b215fd0bf947efef1a400b42c41eb3cbf2c"
+      "statusId": "117702172683059642",
+      "statusUrl": "https://mastodon.uno/@edo_e_le_sue_farneticazioni/117702172683059642",
+      "publishedAt": "2026-11-29T22:50:25.170Z"
     }
   }
 }
