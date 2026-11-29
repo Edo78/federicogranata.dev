@@ -30,7 +30,6 @@ eleventyComputed:
   {% include "partials/pinned.njk" %}
 {% endif %}
 
-{% if categoryPage.posts | length or not categoryPage.pinnedPost %}
 <section class="archive-section">
   <div class="archive-heading">
     <div>
@@ -47,6 +46,7 @@ eleventyComputed:
     </div>
   </div>
 
+  {% if categoryPage.posts | length or not categoryPage.pinnedPost %}
   {% if categoryPage.posts | length == 0 and not categoryPage.pinnedPost %}
     {% set emptyText = settings.site.emptyStateText %}
     {% for cat in settings.categories %}
@@ -64,8 +64,8 @@ eleventyComputed:
       {% endfor %}
     </div>
   {% endif %}
-</section>
 {% endif %}
+</section>
 
 {% if categoryPage.totalPages > 1 %}
 <nav class="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Paginazione">

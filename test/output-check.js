@@ -5,6 +5,20 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
+test("every category and topic archive exposes its category feed, including pinned-only pages", () => {
+  let archives = 0;
+  for (const file of walk(OUTPUT_DIR).filter(file => file.endsWith(".html"))) {
+    const html = fs.readFileSync(file, "utf8");
+    if (!html.includes('class="archive-section"') || file === path.join(OUTPUT_DIR, "index.html")) continue;
+    const relative = path.relative(OUTPUT_DIR, file).split(path.sep);
+    if (relative.length < 2) continue;
+    const category = relative[0];
+    assert.ok(html.includes(`<a href="/${category}/feed.xml"`), `${file} must show its category feed`);
+    archives++;
+  }
+  assert.ok(archives > 0);
+});
+
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const filePath = path.join(directory, entry.name);
