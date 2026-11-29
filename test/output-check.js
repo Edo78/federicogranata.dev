@@ -5,6 +5,14 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
+test("the blog verifies both personal and bot Mastodon identities in static HTML", () => {
+  const html = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
+  const head = html.split("</head>")[0];
+  assert.ok(head.includes('<link rel="me" href="https://mastodon.uno/@edo78">'));
+  assert.ok(head.includes('<link rel="me" href="https://mastodon.uno/@edo_e_le_sue_farneticazioni">'));
+  assert.match(html, /<a href="https:\/\/mastodon.uno\/@edo78"[^>]*rel="me"/);
+});
+
 test("every category and topic archive exposes its category feed, including pinned-only pages", () => {
   let archives = 0;
   for (const file of walk(OUTPUT_DIR).filter(file => file.endsWith(".html"))) {

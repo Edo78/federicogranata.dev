@@ -1,0 +1,17 @@
+{% set discussionId = { fediverseId: fediverseId, page: page } | fediverseArticleId %}
+{% set discussion = mastodon | mastodonDiscussion(discussionId) %}
+{% if discussion %}
+<section class="fediverse-discussion" aria-labelledby="discussion-title" data-mastodon-discussion data-article="{{ discussionId }}">
+  <p class="eyebrow">Conversazioni / Fediverso</p>
+  <div class="discussion-heading">
+    <h2 id="discussion-title" class="section-title">Continuiamo su Mastodon</h2>
+    <a href="{{ discussion.url }}" class="read-more" rel="noopener noreferrer">Partecipa alla discussione &nearr;</a>
+  </div>
+  <p class="quiet-note mt-4">Le risposte pubbliche al post Mastodon possono comparire qui. Per commentare, partecipa con il tuo account nel fediverso.</p>
+  <button type="button" class="button-link mt-5" data-load-comments hidden>Carica le risposte</button>
+  <p class="quiet-note mt-4" data-comments-status role="status" aria-live="polite"></p>
+  <div data-comments-list></div>
+  <noscript><p class="quiet-note mt-4">Puoi leggere e scrivere le risposte direttamente su Mastodon.</p></noscript>
+</section>
+<script src="/js/mastodon-comments.js" defer></script>
+{% endif %}

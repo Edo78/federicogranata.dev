@@ -5,6 +5,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[functions]
+  directory = "netlify/functions"
+
+[functions.mastodon-comments]
+  included_files = ["src/_data/mastodon.json"]
+
 [context.production.environment]
   CMS_GITHUB_BRANCH = "main"
 

@@ -1,0 +1,36 @@
+name: Mastodon publication
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mastodon-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Edo78/federicogranata.dev' && vars.MASTODON_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Reconcile published articles with Mastodon
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MASTODON_INSTANCE: ${{ vars.MASTODON_INSTANCE }}
+          MASTODON_USERNAME: ${{ vars.MASTODON_USERNAME }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          NETLIFY_BUILD_HOOK: ${{ secrets.MASTODON_NETLIFY_BUILD_HOOK }}
+        run: node scripts/mastodon-publish.js
