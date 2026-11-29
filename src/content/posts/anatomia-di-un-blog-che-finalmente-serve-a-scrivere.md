@@ -13,6 +13,7 @@ published: true
 pinned: false
 status: current
 date: 2026-11-29T19:12:00.000+01:00
+cover: /img/dal-caos-al-flusso-statico.png
 ---
 Come anticipato nel precedente articolo, negli ultimi anni ho tralasciato questo blog, dedicando decisamente più tempo allo sviluppo di una versione che mi soddisfacesse dal punto di vista tecnico che alla stesura dei suoi contenuti. Il che sarebbe perfettamente ragionevole se l'obiettivo fosse stato quello di sviluppare una piattaforma di blogging e non, come ingenuamente sostenevo, quello di avere un blog.
 
