@@ -8,6 +8,7 @@ const { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema } = require("./src/_data
 const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpers/validate.js");
 const { topicSlug, topicUrl } = require("./src/_data/helpers/topics.js");
 const { attachmentLinks } = require("./src/_data/helpers/attachments.js");
+const { articleId, discussionFor, publicationManifest } = require("./src/_data/helpers/mastodon.js");
 
 let _md; // shared markdown-it reference — assigned via amendLibrary below
 
@@ -171,6 +172,13 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter("attachmentLinks", attachmentLinks);
+  eleventyConfig.addFilter("fediverseArticleId", articleId);
+  eleventyConfig.addFilter("mastodonDiscussion", discussionFor);
+  eleventyConfig.addFilter("mastodonManifest", posts => JSON.stringify(publicationManifest(posts, settings.site.url, {
+    context: process.env.CONTEXT,
+    revision: process.env.COMMIT_REF,
+    registry: JSON.parse(fs.readFileSync(path.join(__dirname, "src/_data/mastodon.json"), "utf8")),
+  }), null, 2));
 
   // JSON strings are valid YAML scalars and preserve characters such as &.
   eleventyConfig.addFilter("yamlScalar", (value) => JSON.stringify(String(value || "")));
