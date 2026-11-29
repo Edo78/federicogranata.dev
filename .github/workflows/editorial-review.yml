@@ -10,6 +10,10 @@ permissions:
   contents: read
   issues: write
 
+concurrency:
+  group: editorial-review
+  cancel-in-progress: false
+
 jobs:
   stale-posts:
     runs-on: ubuntu-latest
@@ -44,18 +48,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BODY: ${{ steps.collect.outputs.body }}
           COUNT: ${{ steps.collect.outputs.count }}
-        run: |
-          title="Articoli da verificare"
-          existing=$(gh issue list --label editorial-review --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ "$COUNT" = "0" ]; then
-            if [ -n "$existing" ]; then
-              gh issue comment "$existing" --body "$BODY"
-              gh issue close "$existing" --comment "Lista vuota — chiudo."
-            fi
-            exit 0
-          fi
-          if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body "$BODY"
-          else
-            gh issue create --title "$title" --label editorial-review --body "$BODY"
-          fi
+        run: node scripts/sync-editorial-issue.js
