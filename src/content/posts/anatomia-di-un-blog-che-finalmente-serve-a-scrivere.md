@@ -5,8 +5,11 @@ description: "Come sono approdato a Eleventy e Decap CMS: storia di un blog,
   ricordarsi di scrivere."
 category: tecnologia
 format: nota
-tags: []
-published: false
+tags:
+  - blog
+  - eleventy
+  - architettura-software
+published: true
 pinned: false
 status: current
 date: 2026-11-29T19:12:00.000+01:00
