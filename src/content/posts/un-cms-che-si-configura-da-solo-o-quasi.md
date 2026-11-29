@@ -9,10 +9,10 @@ tags:
   - blog
   - eleventy
   - architettura-software
-published: false
+published: true
 pinned: false
 status: current
-date: 2026-11-29T19:54:00.000+01:00
+date: 2026-11-29T23:36:00.000+01:00
 cover: /img/cms-autoconfigurante_-automazione-in-primo-piano.png
 coverAlt: Illustrazione del flusso di configurazione tra un CMS, un file JSON di
   impostazioni e un generatore di siti statici.
