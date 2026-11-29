@@ -3,11 +3,10 @@
  * Lists posts that deserve an editorial review and emits a Markdown body
  * suitable for a GitHub issue. A post is flagged when:
  *   - status === "needs-review"
- *   - status === "archived"
  *   - lastVerified is older than STALE_MONTHS (default 12)
  *   - lastVerified is missing and the post is older than STALE_MONTHS
  *
- * Draft posts (published: false) are ignored.
+ * Draft posts (published: false) and archived posts are ignored.
  *
  * Writes nothing: prints the Markdown body on stdout and a JSON summary on
  * stderr. The CI workflow decides whether to open/update/close the issue
@@ -40,49 +39,54 @@ function toDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-const flagged = [];
-for (const file of fs.readdirSync(POSTS_DIR)) {
-  if (!file.endsWith(".md")) continue;
-  const data = readFrontmatter(path.join(POSTS_DIR, file));
-  if (!data || data.published === false) continue;
-
-  const status = data.status || "corrente";
+function reviewReasons(data, date = now, staleMonths = STALE_MONTHS) {
+  if (!data || data.published === false || data.status === "archived") return [];
   const verified = toDate(data.lastVerified);
-  const published = toDate(data.date);
-  const ref = verified || published;
-  const months = ref ? monthsBetween(now, ref) : null;
-
+  const ref = verified || toDate(data.date);
+  const months = ref ? monthsBetween(date, ref) : null;
   const reasons = [];
-  if (status === "needs-review") reasons.push("status: needs-review");
-  if (status === "archived") reasons.push("status: archived");
-  if (months !== null && months >= STALE_MONTHS) {
+  if (data.status === "needs-review") reasons.push("status: needs-review");
+  if (months !== null && months >= staleMonths) {
     reasons.push(verified
       ? `lastVerified ${months} mesi fa`
       : `nessun lastVerified, pubblicato ${months} mesi fa`);
   }
-  if (!reasons.length) continue;
-
-  flagged.push({
-    file,
-    title: data.title || file,
-    category: data.category || "",
-    reasons,
-  });
+  return reasons;
 }
 
-flagged.sort((a, b) => a.file.localeCompare(b.file));
+function main() {
+  const flagged = [];
+  for (const file of fs.readdirSync(POSTS_DIR)) {
+    if (!file.endsWith(".md")) continue;
+    const data = readFrontmatter(path.join(POSTS_DIR, file));
+    const reasons = reviewReasons(data);
+    if (!reasons.length) continue;
 
-const lines = [];
-lines.push(`Aggiornato il ${now.toISOString().slice(0, 10)} (soglia: ${STALE_MONTHS} mesi).`);
-lines.push("");
-if (flagged.length === 0) {
-  lines.push("Nessun articolo richiede revisione.");
-} else {
-  for (const item of flagged) {
-    const where = item.category ? ` (${item.category})` : "";
-    lines.push(`- [ ] **${item.title}**${where} — ${item.reasons.join("; ")}  `);
-    lines.push(`  \`src/content/posts/${item.file}\``);
+    flagged.push({
+      file,
+      title: data.title || file,
+      category: data.category || "",
+      reasons,
+    });
   }
+
+  flagged.sort((a, b) => a.file.localeCompare(b.file));
+
+  const lines = [];
+  lines.push(`Aggiornato il ${now.toISOString().slice(0, 10)} (soglia: ${STALE_MONTHS} mesi).`);
+  lines.push("");
+  if (flagged.length === 0) {
+    lines.push("Nessun articolo richiede revisione.");
+  } else {
+    for (const item of flagged) {
+      const where = item.category ? ` (${item.category})` : "";
+      lines.push(`- [ ] **${item.title}**${where} — ${item.reasons.join("; ")}  `);
+      lines.push(`  \`src/content/posts/${item.file}\``);
+    }
+  }
+  process.stdout.write(lines.join("\n") + "\n");
+  process.stderr.write(JSON.stringify({ count: flagged.length }) + "\n");
 }
-process.stdout.write(lines.join("\n") + "\n");
-process.stderr.write(JSON.stringify({ count: flagged.length }) + "\n");
+
+if (require.main === module) main();
+module.exports = { reviewReasons };
