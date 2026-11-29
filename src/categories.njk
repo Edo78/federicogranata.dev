@@ -13,6 +13,10 @@ eleventyComputed:
 ---
 
 {% ifAsync categoryPage.pageIndex == 0 %}
+  <nav class="breadcrumb mb-5" aria-label="Percorso">
+    <a href="/">Home</a><span aria-hidden="true">/</span>
+    <span>{{ categoryPage.category.name }}</span>
+  </nav>
   {% set heroTitle = categoryPage.category.name %}
   {% set heroDescription = categoryPage.category.description %}
   {% set heroEyebrow = "Sezione / " + categoryPage.category.slug %}
