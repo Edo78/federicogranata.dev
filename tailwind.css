@@ -516,6 +516,67 @@ a.topic-label[aria-current="page"] {
   padding-top: 2rem;
 }
 
+.fediverse-discussion {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.discussion-heading,
+.discussion-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.discussion-list {
+  list-style: none;
+  margin-top: 1.25rem;
+  padding: 0;
+}
+
+.discussion-list .discussion-list {
+  margin-left: clamp(0.5rem, 2vw, 1.25rem);
+  border-left: 1px solid var(--color-border-strong);
+  padding-left: clamp(0.5rem, 2vw, 1.25rem);
+}
+
+.discussion-comment {
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.discussion-author {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.discussion-meta {
+  margin-top: 0;
+  font-size: 0.85rem;
+}
+
+.discussion-body {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  margin-top: 0.75rem;
+}
+
+.discussion-comment summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  margin-top: 0.75rem;
+}
+
+.fediverse-discussion button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .related-grid {
   display: grid;
   gap: 1rem;

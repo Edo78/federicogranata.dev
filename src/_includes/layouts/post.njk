@@ -80,6 +80,8 @@ layout: layouts/base.njk
   </section>
   {% endif %}
 
+  {% include "partials/mastodon-comments.njk" %}
+
   {% if related | length %}
   <section class="related-notes" aria-labelledby="related-title">
     <p class="eyebrow">Continua nell'archivio</p>
