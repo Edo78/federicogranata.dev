@@ -7,7 +7,7 @@ const { execFileSync } = require("node:child_process");
 
 const ROOT = path.join(__dirname, "..");
 
-function buildFixture(t, configure = () => {}) {
+function buildFixture(t, configure = () => {}, { context = "deploy-preview" } = {}) {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "blog-profile-test-"));
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
   fs.cpSync(path.join(ROOT, "src"), path.join(workspace, "src"), { recursive: true });
@@ -43,7 +43,7 @@ A published article.
   fs.writeFileSync(settingsPath, JSON.stringify(settings));
   execFileSync(path.join(ROOT, "node_modules/.bin/eleventy"), [], {
     cwd: workspace, stdio: "pipe",
-    env: { ...process.env, ELEVENTY_ENV: "production", CONTEXT: "deploy-preview" },
+    env: { ...process.env, ELEVENTY_ENV: "production", CONTEXT: context },
   });
   return {
     settings,
@@ -84,6 +84,51 @@ test("all article formats publish BlogPosting metadata with the same canonical P
     assert.equal(schema.dateModified, schema.datePublished);
     assert.equal(schema.description, "A published fixture");
     assert.ok(!Object.hasOwn(schema, "image"), "articles without a cover must not invent an image");
+  }
+});
+
+test("BlogPosting describes its canonical page, visible category, topics and configured language", t => {
+  const site = buildFixture(t, ({ settings }) => { settings.site.language = "it-IT"; });
+  for (const [file, category, keyword] of [
+    ["tecnologia/technical-note/index.html", "tecnologia", "javascript"],
+    ["narrativa/short-story/index.html", "narrativa", "racconto"],
+  ]) {
+    const html = site.html(file);
+    const schema = structuredData(html);
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+    assert.deepEqual(schema.mainEntityOfPage, { "@type": "WebPage", "@id": canonical });
+    assert.equal(schema.articleSection, site.settings.categories.find(item => item.slug === category).name);
+    assert.ok(html.includes(schema.articleSection));
+    assert.deepEqual(schema.keywords, [keyword]);
+    assert.equal(schema.inLanguage, "it-IT");
+    assert.ok(!schema.keywords.includes("post"));
+  }
+});
+
+test("articles with no editorial topics omit keywords rather than publishing the reserved post tag", t => {
+  const site = buildFixture(t, ({ posts }) => {
+    const file = path.join(posts, "technical-note.md");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("tags: [javascript]", "tags: []"));
+  });
+  const article = structuredData(site.html("tecnologia/technical-note/index.html"));
+  assert.ok(!Object.hasOwn(article, "keywords"));
+  assert.equal(article.articleSection, "Tecnologia");
+});
+
+test("preview contexts are noindex while production public pages remain indexable", t => {
+  for (const context of ["deploy-preview", "branch-deploy", "production"]) {
+    const site = buildFixture(t, () => {}, { context });
+    const preview = context !== "production";
+    for (const file of ["index.html", "about-me/index.html", "tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
+      const meta = site.html(file).match(/<meta name="robots" content="([^"]+)"/);
+      assert.equal(Boolean(meta?.[1].includes("noindex")), preview, `${context}: ${file}`);
+    }
+    assert.equal(/X-Robots-Tag:\s*noindex/.test(site.html("_headers")), preview);
+    const robots = site.html("robots.txt");
+    assert.doesNotMatch(robots, /Disallow:\s*\//, "crawlers must be able to read noindex");
+    assert.equal(robots.includes("Sitemap:"), !preview);
+    if (!preview) assert.ok(robots.includes(`${site.settings.site.url}/sitemap.xml`));
+    assert.match(site.html("admin/index.html"), /name="robots" content="noindex"/);
   }
 });
 

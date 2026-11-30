@@ -64,10 +64,11 @@ function buildProfilePageSchema({ siteUrl, author, ctx }) {
  * @param {string} params.siteUrl - Base site URL
  * @param {string} [params.authorName] - Legacy author name fallback
  * @param {object} [params.author] - Central author settings, including the stable Person identity
+ * @param {object} [params.siteSettings] - Current category and language settings for this build
  * @param {object} params.ctx - Template context (title, description, date, updated, cover, page, format, tags)
  * @returns {object} JSON-LD schema object (no @context — caller adds it)
  */
-function buildJsonLdSchema({ schemaType, siteUrl, authorName, author, ctx }) {
+function buildJsonLdSchema({ schemaType, siteUrl, authorName, author, ctx, siteSettings = settings }) {
   // Fall back to BlogPosting if required fields for structured types are absent
   if (schemaType === "HowTo" && (!ctx.steps || !ctx.steps.length)) {
     schemaType = "BlogPosting";
@@ -145,6 +146,11 @@ function buildJsonLdSchema({ schemaType, siteUrl, authorName, author, ctx }) {
     schema.datePublished = isoDate(ctx.date);
     schema.dateModified = isoDate(effectiveModifiedDate || ctx.date);
     schema.url = pageUrl;
+    schema.mainEntityOfPage = { "@type": "WebPage", "@id": pageUrl };
+    const category = siteSettings.categories?.find(item => item.slug === ctx.category);
+    if (category?.name) schema.articleSection = category.name;
+    if (contentTags.length) schema.keywords = [...new Set(contentTags)];
+    if (siteSettings.site?.language) schema.inLanguage = siteSettings.site.language;
     if (ctx.coverUrl || ctx.cover) {
       schema.image = new URL(ctx.coverUrl || ctx.cover, siteUrl).href;
     }

@@ -1,6 +1,7 @@
 {% set isArticle = layout == "layouts/post.njk" %}
 <title>{% if title %}{{ title }} | {% endif %}{{ settings.site.title }}</title>
 <meta name="description" content="{{ description or settings.site.description }}">
+{% if not env.INDEXING_ALLOWED %}<meta name="robots" content="noindex, follow">{% endif %}
 <meta name="theme-color" content="#0d0c10">
 <link rel="canonical" href="{{ page.url | canonicalUrl }}">
 

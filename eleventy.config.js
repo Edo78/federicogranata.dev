@@ -401,7 +401,7 @@ module.exports = function (eleventyConfig) {
       "@context": "https://schema.org",
       ...(ctx.page?.url === "/about-me/"
         ? buildProfilePageSchema({ siteUrl, author: settings.site.author, ctx })
-        : buildJsonLdSchema({ schemaType, siteUrl, authorName, author: settings.site.author, ctx })),
+        : buildJsonLdSchema({ schemaType, siteUrl, authorName, author: settings.site.author, ctx, siteSettings: settings })),
     };
 
     const json = JSON.stringify(schema, null, 2)

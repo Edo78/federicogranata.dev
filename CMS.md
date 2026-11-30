@@ -111,6 +111,18 @@ Le proprietà opzionali assenti vengono omesse; non vengono inventati foto,
 profili, biografie o date del profilo. Il JSON-LD è serializzato a build time e
 non richiede JavaScript eseguibile o modifiche alla CSP.
 
+Il `BlogPosting` include inoltre `mainEntityOfPage` con l'URL canonico, il nome
+visibile della categoria in `articleSection`, i topic dell'articolo in
+`keywords` (escluso il tag tecnico `post`) e la lingua del sito in `inLanguage`.
+Non sono necessari nuovi campi CMS; se un articolo non ha topic, `keywords`
+viene omesso.
+
+Solo il contesto Netlify `production` consente l'indicizzazione delle pagine
+pubbliche. Preview, branch deploy e build locali producono un meta robots
+`noindex, follow` e un file `_headers` con `X-Robots-Tag: noindex`. Il CMS resta
+`noindex` anche in produzione. `robots.txt` consente la scansione per permettere
+ai crawler di leggere `noindex` e pubblicizza la sitemap soltanto in produzione.
+
 I test costruiscono siti isolati per verificare HTML e JSON-LD con e senza
 ritratto, impostazioni autore storiche, URL canonici, valori con caratteri
 speciali e sequenze di chiusura degli script. `npm run check` controlla inoltre
