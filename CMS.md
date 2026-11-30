@@ -103,7 +103,8 @@ Il ritratto appare nella pagina personale e `Person.image` contiene l'URL
 canonico assoluto dello stesso file. Lasciando il campo vuoto non vengono
 generati immagine, figura o spazio riservato; la proprietà `image` viene omessa.
 Su schermi ampi il testo scorre a sinistra del ritratto e prosegue sotto di esso;
-su schermi stretti la fotografia viene prima del testo, anche nell'ordine HTML.
+su schermi stretti si mostrano titolo, nome e professione, poi la fotografia e
+infine la biografia.
 
 Il build genera un `ProfilePage` per `/about-me/` con `mainEntity: Person` e un
 `BlogPosting` per ogni articolo, indipendentemente dal suo formato editoriale.
