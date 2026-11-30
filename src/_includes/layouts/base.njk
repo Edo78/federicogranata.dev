@@ -81,6 +81,9 @@
   <script src="/js/site.js" defer></script>
 
   {% if env.GOATCOUNTER_ENABLED %}
+  {% if page.url == "/404.html" %}
+  <script src="/js/goatcounter-404.js"></script>
+  {% endif %}
   <script
     data-goatcounter="https://stats.federicogranata.dev/count"
     src="/js/goatcounter.js"
