@@ -308,6 +308,19 @@ test("GoatCounter is enabled only on public production pages", () => {
       /src="\/js\/goatcounter\.js"/g
     ) || [];
 
+    const errorTracking = html.match(/src="\/js\/goatcounter-404\.js"/g) || [];
+    const is404 = file === path.join(OUTPUT_DIR, "404.html");
+    assert.equal(errorTracking.length, enabled && is404 ? 1 : 0,
+      `${file}: unexpected 404 tracking configuration`);
+    assert.doesNotMatch(html, /<script>\s*window\.goatcounter/,
+      `${file}: analytics configuration must not use inline scripts`);
+    if (enabled && is404) {
+      assert.ok(html.includes('<script src="/js/goatcounter-404.js"></script>'),
+        "404 configuration must load synchronously without async or defer");
+      assert.ok(html.indexOf('src="/js/goatcounter-404.js"') < html.indexOf('src="/js/goatcounter.js"'),
+        "404 configuration must execute before the async counter");
+    }
+
     assert.equal(
       endpoints.length,
       enabled ? 1 : 0,
