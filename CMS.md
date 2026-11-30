@@ -80,6 +80,46 @@ Il comando Publish del CMS salva una versione nel repository. Se il campo
 **Pubblicato** è disattivato, l'articolo resta una bozza esclusa dalle pagine,
 dagli archivi e dai feed del sito.
 
+## Autore, fotografia e dati strutturati
+
+In **Impostazioni → Impostazioni Sito → Sito → Autore** si gestiscono nome e
+cognome, pseudonimo, biografia, professione, competenze e fotografia facoltativa.
+La pagina **Chi sono**, la firma degli articoli e i dati strutturati riutilizzano
+questi campi. La biografia e le competenze già pubblicate sono state trasferite
+qui; il resto della pagina personale resta modificabile nella raccolta Pagine.
+La descrizione SEO di Chi sono viene calcolata dalla biografia dell'autore.
+
+I campi **Social** esistenti restano la fonte dei link GitHub e Mastodon.
+**Altri profili personali e professionali** permette di aggiungere altri URL per
+`sameAs`, senza ripetere i due già configurati. I link vengono deduplicati e
+mostrati anche nella pagina personale. L'account bot del blog è un collegamento
+di verifica separato e non viene aggiunto all'identità `Person` dell'autore.
+
+La **Fotografia dell'autore** usa la libreria immagini esistente: il file viene
+salvato in `src/assets/images`, il campo contiene il suo URL `/img/...`. Si può
+caricare una sola immagine locale; non servono campi separati per HTML e JSON-LD.
+Il ritratto appare nella pagina personale e `Person.image` contiene l'URL
+canonico assoluto dello stesso file. Lasciando il campo vuoto non vengono
+generati immagine, figura o colonna vuota; la proprietà `image` viene omessa.
+
+Il build genera un `ProfilePage` per `/about-me/` con `mainEntity: Person` e un
+`BlogPosting` per ogni articolo, indipendentemente dal suo formato editoriale.
+I campi storici Schema di categorie e formati sono conservati per compatibilità,
+ma non cambiano più il tipo dei post. Gli articoli e il profilo condividono
+l'identificativo canonico `https://blog.federicogranata.dev/about-me/#person`.
+Le proprietà opzionali assenti vengono omesse; non vengono inventati foto,
+profili, biografie o date del profilo. Il JSON-LD è serializzato a build time e
+non richiede JavaScript eseguibile o modifiche alla CSP.
+
+I test costruiscono siti isolati per verificare HTML e JSON-LD con e senza
+ritratto, impostazioni autore storiche, URL canonici, valori con caratteri
+speciali e sequenze di chiusura degli script. `npm run check` controlla inoltre
+che tutti gli articoli pubblicati condividano l'identità della pagina personale.
+
+Riferimenti: [ProfilePage](https://developers.google.com/search/docs/appearance/structured-data/profile-page),
+[Article/BlogPosting](https://developers.google.com/search/docs/appearance/structured-data/article),
+[Person](https://schema.org/Person).
+
 ## Criteri di collaudo
 
 ### Stato editoriale
