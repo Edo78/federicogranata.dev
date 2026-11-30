@@ -27,7 +27,7 @@ layout: layouts/base.njk
     <h2 id="profile-contacts-title">Profili e contatti</h2>
     <ul>
       {% for url in person.sameAs %}
-      <li><a href="{{ url | safeUrl }}" rel="me">{% if url == settings.site.author.social.github %}GitHub{% elif url == settings.site.author.social.mastodon %}Mastodon{% else %}{{ url }}{% endif %}</a></li>
+      <li><a href="{{ url | safeUrl }}" rel="me">{% if url == settings.site.author.social.github %}GitHub{% elif url == settings.site.author.social.mastodon %}Mastodon{% elif url == settings.site.author.social.linkedin %}LinkedIn{% else %}{{ url }}{% endif %}</a></li>
       {% endfor %}
       {% if settings.site.author.email %}<li><a href="mailto:{{ settings.site.author.email }}">Email</a></li>{% endif %}
     </ul>

@@ -150,8 +150,7 @@ test("CMS author settings drive visible profile details and deduplicated persona
   assert.deepEqual(person.knowsAbout, ["Competenza dichiarata"]);
   assert.ok(visibleHtml.includes(person.knowsAbout[0]));
   assert.deepEqual(person.sameAs, [
-    site.settings.site.author.social.github,
-    site.settings.site.author.social.mastodon,
+    ...Object.values(site.settings.site.author.social),
     "https://professional.example/person/",
   ]);
   assert.ok(!person.sameAs.includes("https://mastodon.uno/@edo_e_le_sue_farneticazioni"));
@@ -163,6 +162,27 @@ test("CMS author settings drive visible profile details and deduplicated persona
   for (const name of ["name", "alternateName", "description", "jobTitle", "knowsAbout", "sameAs"]) {
     assert.ok(fields.some(field => field.name === name), `author.${name} must be editable in Decap`);
   }
+});
+
+test("LinkedIn is an optional Social field and appears once in the shared Person profiles", t => {
+  const linkedin = "https://www.linkedin.com/in/profile-fixture/";
+  const site = buildFixture(t, ({ settings }) => {
+    settings.site.author.social.linkedin = linkedin;
+    settings.site.author.sameAs = [linkedin, "https://professional.example/person/"];
+  });
+  const html = site.html("about-me/index.html");
+  const person = structuredData(html).mainEntity;
+  assert.equal(person.sameAs.filter(url => url === linkedin).length, 1);
+  assert.ok(person.sameAs.includes(site.settings.site.author.social.github));
+  assert.ok(person.sameAs.includes(site.settings.site.author.social.mastodon));
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/profile-fixture\/"[^>]*>LinkedIn<\/a>/);
+  assert.ok(html.split('<footer class="site-footer">')[1].includes(`href="${linkedin}"`));
+  const config = require("js-yaml").load(site.html("admin/config.yml"));
+  const authorFields = config.collections.find(collection => collection.name === "settings").files[0].fields
+    .find(field => field.name === "site").fields.find(field => field.name === "author").fields;
+  const field = authorFields.find(item => item.name === "social").fields.find(item => item.name === "linkedin");
+  assert.equal(field.widget, "string");
+  assert.equal(field.required, false);
 });
 
 test("author and article text is safely serialized without changing values or breaking script boundaries", t => {
@@ -200,6 +220,8 @@ test("an optional uploaded portrait is shown and identifies the same image in Pe
   assert.equal(person.image, new URL(site.settings.site.author.image, site.settings.site.url).href);
   const photo = html.match(/<img\b[^>]*data-author-photo[^>]*>/);
   assert.ok(photo, "the profile must show its configured portrait");
+  assert.ok(html.indexOf("data-author-photo") < html.indexOf('class="profile-intro"'),
+    "the portrait must precede the profile text in the reading order for narrow layouts");
   const src = photo[0].match(/src="([^"]+)"/)[1];
   assert.equal(new URL(src, site.settings.site.url).href, person.image);
   assert.ok(photo[0].includes(`alt="Foto di ${person.name}"`));

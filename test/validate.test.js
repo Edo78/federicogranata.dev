@@ -35,6 +35,14 @@ test("author metadata rejects unsafe profile URLs and portraits outside the loca
   assert.doesNotThrow(() => validateSettings(valid));
 });
 
+test("the optional LinkedIn social profile can be cleared without breaking legacy author settings", () => {
+  for (const linkedin of ["", null, undefined]) {
+    const valid = structuredClone(settings);
+    valid.site.author.social.linkedin = linkedin;
+    assert.doesNotThrow(() => validateSettings(valid));
+  }
+});
+
 test("pagination must be positive", () => {
   const invalid = structuredClone(settings);
   invalid.site.postsPerPage = 0;

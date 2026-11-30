@@ -495,14 +495,17 @@ a.topic-label[aria-current="page"] {
   min-width: 0;
 }
 
+.profile-intro .lead-text {
+  white-space: pre-line;
+}
+
 .profile-header-with-photo {
-  display: grid;
-  align-items: start;
-  gap: 2rem;
+  display: flow-root;
 }
 
 .profile-photo {
   width: min(100%, 14rem);
+  margin-bottom: 1.5rem;
   border: 1px solid var(--color-border-strong);
 }
 
@@ -519,9 +522,9 @@ a.topic-label[aria-current="page"] {
 }
 
 @media (min-width: 768px) {
-  .profile-header-with-photo {
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    gap: 3rem;
+  .profile-photo {
+    float: right;
+    margin: 0 0 1rem 2rem;
   }
 }
 

@@ -89,9 +89,10 @@ questi campi. La biografia e le competenze già pubblicate sono state trasferite
 qui; il resto della pagina personale resta modificabile nella raccolta Pagine.
 La descrizione SEO di Chi sono viene calcolata dalla biografia dell'autore.
 
-I campi **Social** esistenti restano la fonte dei link GitHub e Mastodon.
+I campi **Social** sono la fonte dei link GitHub, Mastodon e LinkedIn; quest'ultimo
+è facoltativo.
 **Altri profili personali e professionali** permette di aggiungere altri URL per
-`sameAs`, senza ripetere i due già configurati. I link vengono deduplicati e
+`sameAs`, senza ripetere quelli già configurati. I link vengono deduplicati e
 mostrati anche nella pagina personale. L'account bot del blog è un collegamento
 di verifica separato e non viene aggiunto all'identità `Person` dell'autore.
 
@@ -100,7 +101,9 @@ salvato in `src/assets/images`, il campo contiene il suo URL `/img/...`. Si può
 caricare una sola immagine locale; non servono campi separati per HTML e JSON-LD.
 Il ritratto appare nella pagina personale e `Person.image` contiene l'URL
 canonico assoluto dello stesso file. Lasciando il campo vuoto non vengono
-generati immagine, figura o colonna vuota; la proprietà `image` viene omessa.
+generati immagine, figura o spazio riservato; la proprietà `image` viene omessa.
+Su schermi ampi il testo scorre a sinistra del ritratto e prosegue sotto di esso;
+su schermi stretti la fotografia viene prima del testo, anche nell'ordine HTML.
 
 Il build genera un `ProfilePage` per `/about-me/` con `mainEntity: Person` e un
 `BlogPosting` per ogni articolo, indipendentemente dal suo formato editoriale.

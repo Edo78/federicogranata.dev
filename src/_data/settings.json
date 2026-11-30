@@ -20,13 +20,11 @@
         "Intelligenza artificiale applicata allo sviluppo software",
         "Scrittura creativa e narrativa"
       ],
-      "sameAs": [
-        "https://www.linkedin.com/in/federico-edo-granata/"
-      ],
       "email": "federico.granata.dev@gmail.com",
       "social": {
         "github": "https://github.com/edo78",
-        "mastodon": "https://mastodon.uno/@edo78"
+        "mastodon": "https://mastodon.uno/@edo78",
+        "linkedin": "https://www.linkedin.com/in/federico-edo-granata/"
       }
     },
     "feedFallbackDate": "2022-02-04T00:00:00+01:00",

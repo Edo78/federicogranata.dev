@@ -68,6 +68,7 @@ function validateSettings(settings) {
     assert(Number.isInteger(image.width) && image.width > 0 && image.width <= 4000, `site.images.${name}.width must be between 1 and 4000`);
   }
   for (const [name, url] of Object.entries(settings.site.author?.social || {})) {
+    if (name === "linkedin" && (url == null || url === "")) continue;
     assert(isSafeUrl(url, { relative: false }), `site.author.social.${name} must be an absolute HTTP(S) URL`);
   }
 

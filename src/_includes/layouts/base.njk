@@ -73,6 +73,7 @@
       <div class="flex flex-wrap gap-3 text-sm">
         <a href="{{ settings.site.author.social.github | safeUrl }}" class="nav-link">GitHub</a>
         <a href="{{ settings.site.author.social.mastodon | safeUrl }}" class="nav-link" rel="me">Mastodon</a>
+        {% if settings.site.author.social.linkedin %}<a href="{{ settings.site.author.social.linkedin | safeUrl }}" class="nav-link" rel="me">LinkedIn</a>{% endif %}
         <a href="/about-me/" class="nav-link">Chi sono</a>
       </div>
     </div>
