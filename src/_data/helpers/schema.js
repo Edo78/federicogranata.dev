@@ -26,17 +26,48 @@ function resolveSchema(postFormat, categorySlug, siteSettings = settings) {
   return VALID_SCHEMAS.has(def) ? def : 'BlogPosting';
 }
 
+function buildPerson(author, siteUrl) {
+  const url = new URL('/about-me/', siteUrl).href;
+  const person = {
+    '@type': 'Person',
+    '@id': `${url}#person`,
+    url,
+    name: author.name,
+  };
+  for (const field of ['alternateName', 'description', 'jobTitle']) {
+    if (typeof author[field] === 'string' && author[field].trim()) person[field] = author[field].trim();
+  }
+  const knowsAbout = [...new Set((author.knowsAbout || []).map(value => value.trim()).filter(Boolean))];
+  if (knowsAbout.length) person.knowsAbout = knowsAbout;
+  const sameAs = [...new Set([
+    ...Object.values(author.social || {}), ...(author.sameAs || []),
+  ].filter(value => typeof value === 'string' && value.trim()).map(value => new URL(value.trim()).href))];
+  if (sameAs.length) person.sameAs = sameAs;
+  if (typeof author.image === 'string' && author.image.trim()) person.image = new URL(author.image.trim(), siteUrl).href;
+  return person;
+}
+
+function buildProfilePageSchema({ siteUrl, author, ctx }) {
+  return {
+    '@type': 'ProfilePage',
+    name: ctx.title,
+    url: new URL(ctx.page.url, siteUrl).href,
+    mainEntity: buildPerson(author, siteUrl),
+  };
+}
+
 /**
  * Build the JSON-LD schema object for a post.
  *
  * @param {object} params
  * @param {string} params.schemaType - Resolved schema type (from resolveSchema)
  * @param {string} params.siteUrl - Base site URL
- * @param {string} params.authorName - Author name
+ * @param {string} [params.authorName] - Legacy author name fallback
+ * @param {object} [params.author] - Central author settings, including the stable Person identity
  * @param {object} params.ctx - Template context (title, description, date, updated, cover, page, format, tags)
  * @returns {object} JSON-LD schema object (no @context — caller adds it)
  */
-function buildJsonLdSchema({ schemaType, siteUrl, authorName, ctx }) {
+function buildJsonLdSchema({ schemaType, siteUrl, authorName, author, ctx }) {
   // Fall back to BlogPosting if required fields for structured types are absent
   if (schemaType === "HowTo" && (!ctx.steps || !ctx.steps.length)) {
     schemaType = "BlogPosting";
@@ -45,14 +76,14 @@ function buildJsonLdSchema({ schemaType, siteUrl, authorName, ctx }) {
     schemaType = "BlogPosting";
   }
 
-  const pageUrl = siteUrl + (ctx.page?.url || "");
+  const pageUrl = new URL(ctx.page?.url || '/', siteUrl).href;
   const contentTags = (ctx.tags || []).filter((tag) => tag !== "post");
   const primaryTag = contentTags[0] || null;
   const jsonldType = schemaType === "ShortStory" ? "CreativeWork" : schemaType;
 
   const schema = {
     "@type": jsonldType,
-    author: { "@type": "Person", name: authorName },
+    author: author ? buildPerson(author, siteUrl) : { "@type": "Person", name: authorName },
   };
 
   if (schemaType === "ShortStory") {
@@ -105,7 +136,7 @@ function buildJsonLdSchema({ schemaType, siteUrl, authorName, ctx }) {
       schema.genre = primaryTag || ctx.category;
     }
     if (ctx.coverUrl || ctx.cover) {
-      schema.image = siteUrl + (ctx.coverUrl || ctx.cover);
+      schema.image = new URL(ctx.coverUrl || ctx.cover, siteUrl).href;
     }
   } else {
     // BlogPosting
@@ -115,11 +146,11 @@ function buildJsonLdSchema({ schemaType, siteUrl, authorName, ctx }) {
     schema.dateModified = isoDate(effectiveModifiedDate || ctx.date);
     schema.url = pageUrl;
     if (ctx.coverUrl || ctx.cover) {
-      schema.image = siteUrl + (ctx.coverUrl || ctx.cover);
+      schema.image = new URL(ctx.coverUrl || ctx.cover, siteUrl).href;
     }
   }
 
   return schema;
 }
 
-module.exports = { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema };
+module.exports = { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema, buildPerson, buildProfilePageSchema };

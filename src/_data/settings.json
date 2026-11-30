@@ -1,7 +1,17 @@
 {
   "site": {
     "author": {
-      "name": "Federico \"Edo\" Granata",
+      "name": "Federico Granata",
+      "alternateName": "Edo",
+      "description": "Lavoro con il software, scrivo e uso la tecnologia come un banco di prova: automatizzo casa, progetto oggetti, collego strumenti che non erano stati pensati per parlarsi e documento ciò che imparo.",
+      "jobTitle": "Sviluppatore e scrittore",
+      "knowsAbout": [
+        "sviluppo software e integrazione tra strumenti",
+        "automazione locale con Home Assistant",
+        "prototipazione e stampa 3D",
+        "sistemi per appunti, lettura e scrittura",
+        "racconti e progetti narrativi"
+      ],
       "email": "federico.granata.dev@gmail.com",
       "social": {
         "github": "https://github.com/edo78",

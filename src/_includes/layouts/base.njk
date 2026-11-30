@@ -25,7 +25,7 @@
   <header class="site-header">
     <nav class="site-nav max-w-6xl mx-auto px-4" aria-label="Navigazione principale">
       <a href="/" class="brand-link min-w-0">
-        <span class="meta-line">Federico &quot;Edo&quot; Granata</span>
+        <span class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</span>
         <span class="brand-title display-title text-2xl sm:text-3xl text-text-strong">{{ settings.site.title }}</span>
       </a>
 
@@ -64,7 +64,7 @@
   <footer class="site-footer">
     <div class="max-w-6xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-3 max-w-2xl">
-        <p class="meta-line">Federico &quot;Edo&quot; Granata</p>
+        <p class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</p>
         <p class="display-title text-xl sm:text-2xl text-text-strong">{{ settings.site.title }}</p>
         <p class="text-sm leading-relaxed text-text-soft">{{ settings.site.description }}</p>
         <p class="text-sm leading-relaxed text-text-soft">Aggiornamenti via <a href="/feed.xml" class="text-link">Atom</a>, senza algoritmi.</p>

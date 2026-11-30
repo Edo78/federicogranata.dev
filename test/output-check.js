@@ -5,6 +5,28 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
+test("the published profile and every article share one canonical structured author", () => {
+  const schemaFrom = html => {
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, 1);
+    return JSON.parse(scripts[0][1]);
+  };
+  const profileHtml = fs.readFileSync(path.join(OUTPUT_DIR, "about-me/index.html"), "utf8");
+  const profile = schemaFrom(profileHtml);
+  const manifest = JSON.parse(fs.readFileSync(path.join(OUTPUT_DIR, "mastodon-posts.json"), "utf8"));
+  assert.equal(profile["@type"], "ProfilePage");
+  assert.equal(profile.mainEntity["@id"], `${profile.url}#person`);
+  assert.equal(profile.url, profileHtml.match(/<link rel="canonical" href="([^"]+)"/)[1]);
+  for (const post of manifest.posts) {
+    const file = path.join(OUTPUT_DIR, decodeURIComponent(new URL(post.url).pathname), "index.html");
+    const html = fs.readFileSync(file, "utf8");
+    const article = schemaFrom(html);
+    assert.equal(article["@type"], "BlogPosting", `${file} must describe a blog article`);
+    assert.deepEqual(article.author, profile.mainEntity);
+    assert.equal(article.url, html.match(/<link rel="canonical" href="([^"]+)"/)[1]);
+  }
+});
+
 test("the blog verifies both personal and bot Mastodon identities in static HTML", () => {
   const html = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
   const head = html.split("</head>")[0];

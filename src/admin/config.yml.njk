@@ -97,7 +97,7 @@ collections:
     create: true
     fields:
       - { label: "Titolo", name: "title", widget: "string" }
-      - { label: "Descrizione", name: "description", widget: "text" }
+      - { label: "Descrizione", name: "description", widget: "text", required: false, hint: "Per Chi sono, la descrizione viene dalle impostazioni dell'autore." }
       - { label: "Pubblicata", name: "published", widget: "boolean", default: false }
       - { label: "Contenuto", name: "body", widget: "markdown" }
 
@@ -122,7 +122,32 @@ collections:
                 name: "author"
                 widget: "object"
                 fields:
-                  - { label: "Nome", name: "name", widget: "string" }
+                  - { label: "Nome e cognome", name: "name", widget: "string" }
+                  - { label: "Pseudonimo", name: "alternateName", widget: "string", required: false }
+                  - { label: "Biografia", name: "description", widget: "text", required: false }
+                  - { label: "Professione", name: "jobTitle", widget: "string", required: false }
+                  - label: "Fotografia dell'autore"
+                    name: "image"
+                    widget: "image"
+                    required: false
+                    hint: "Facoltativa. Viene mostrata in Chi sono e utilizzata nei dati strutturati della persona. Nessuna immagine predefinita."
+                    media_folder: "/src/assets/images"
+                    public_folder: "/img"
+                    choose_url: false
+                    media_library: { allow_multiple: false, config: { multiple: false } }
+                  - label: "Competenze e interessi"
+                    name: "knowsAbout"
+                    widget: "list"
+                    required: false
+                    default: []
+                    field: { label: "Competenza", name: "topic", widget: "string" }
+                  - label: "Altri profili personali e professionali"
+                    name: "sameAs"
+                    widget: "list"
+                    required: false
+                    default: []
+                    hint: "GitHub e Mastodon sono già inclusi dai campi Social. Aggiungi solo altri profili che rappresentano te, non il bot del blog."
+                    field: { label: "URL del profilo", name: "url", widget: "string" }
                   - { label: "Email", name: "email", widget: "string" }
                   - label: "Social"
                     name: "social"
@@ -163,6 +188,7 @@ collections:
                 name: "schema"
                 widget: "select"
                 required: false
+                hint: "Impostazione storica conservata per compatibilità. Il JSON-LD degli articoli usa sempre BlogPosting."
                 options: ["BlogPosting", "CreativeWork", "ShortStory"]
           - label: "Categorie"
             name: "categories"
@@ -172,7 +198,7 @@ collections:
               - { label: "Nome", name: "name", widget: "string" }
               - { label: "Slug", name: "slug", widget: "string" }
               - { label: "Descrizione", name: "description", widget: "text" }
-              - { label: "Schema Default", name: "defaultSchema", widget: "string" }
+              - { label: "Schema Default", name: "defaultSchema", widget: "string", hint: "Impostazione storica conservata per compatibilità; gli articoli usano BlogPosting." }
               - { label: "Testo vuoto (opzionale)", name: "emptyText", widget: "markdown", required: false }
               - label: "Tags"
                 name: "tags"

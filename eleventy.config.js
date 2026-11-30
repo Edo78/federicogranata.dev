@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const pluginRss = require("@11ty/eleventy-plugin-rss").default;
 const eleventyImage = require("@11ty/eleventy-img").default;
-const { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema } = require("./src/_data/helpers/schema.js");
+const { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema, buildProfilePageSchema, buildPerson } = require("./src/_data/helpers/schema.js");
 const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpers/validate.js");
 const { topicSlug, topicUrl } = require("./src/_data/helpers/topics.js");
 const { attachmentLinks } = require("./src/_data/helpers/attachments.js");
@@ -172,6 +172,12 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter("attachmentLinks", attachmentLinks);
+  eleventyConfig.addFilter("personData", author => buildPerson(author, settings.site.url));
+  eleventyConfig.addFilter("localImagePath", value => {
+    const url = new URL(value, settings.site.url);
+    return url.pathname + url.search + url.hash;
+  });
+  eleventyConfig.addFilter("canonicalUrl", value => new URL(value, settings.site.url).href);
   eleventyConfig.addFilter("fediverseArticleId", articleId);
   eleventyConfig.addFilter("mastodonDiscussion", discussionFor);
   eleventyConfig.addFilter("mastodonManifest", posts => JSON.stringify(publicationManifest(posts, settings.site.url, {
@@ -388,14 +394,20 @@ module.exports = function (eleventyConfig) {
     const siteUrl = settings.site.url;
     const authorName = settings.site.author.name;
     const resolved = resolveSchema(ctx.format || "", ctx.category || "", settings);
-    const schemaType = VALID_SCHEMAS.has(resolved) ? resolved : "BlogPosting";
+    const schemaType = ctx.tags?.includes("post") ? "BlogPosting"
+      : VALID_SCHEMAS.has(resolved) ? resolved : "BlogPosting";
 
     const schema = {
       "@context": "https://schema.org",
-      ...buildJsonLdSchema({ schemaType, siteUrl, authorName, ctx }),
+      ...(ctx.page?.url === "/about-me/"
+        ? buildProfilePageSchema({ siteUrl, author: settings.site.author, ctx })
+        : buildJsonLdSchema({ schemaType, siteUrl, authorName, author: settings.site.author, ctx })),
     };
 
-    const json = JSON.stringify(schema, null, 2).replace(/<\//g, "<\\/");
+    const json = JSON.stringify(schema, null, 2)
+      .replace(/</g, "\\u003c")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
     return `<script type="application/ld+json">\n${json}\n</script>`;
   });
 
