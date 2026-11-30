@@ -1,0 +1,8 @@
+---
+permalink: /_headers
+eleventyExcludeFromCollections: true
+---
+{% if not env.INDEXING_ALLOWED %}
+/*
+  X-Robots-Tag: noindex
+{% endif %}

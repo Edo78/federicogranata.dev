@@ -491,6 +491,52 @@ a.topic-label[aria-current="page"] {
   line-height: 1.7;
 }
 
+.profile-intro {
+  min-width: 0;
+}
+
+.profile-identity {
+  order: -1;
+}
+
+.profile-intro .lead-text {
+  white-space: pre-line;
+}
+
+.profile-header-with-photo {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-photo {
+  width: min(100%, 14rem);
+  margin: 1.5rem 0 0;
+  border: 1px solid var(--color-border-strong);
+}
+
+.profile-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.profile-contacts a {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .profile-header-with-photo {
+    display: flow-root;
+  }
+
+  .profile-photo {
+    float: right;
+    margin: 0 0 1rem 2rem;
+  }
+}
+
 .post-cover {
   border: 1px solid var(--color-border);
   background: var(--color-surface);

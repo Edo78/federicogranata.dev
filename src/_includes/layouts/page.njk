@@ -2,7 +2,11 @@
 layout: layouts/base.njk
 ---
 <article class="page-shell">
-  {% if terminalHeader %}
+  {% set isProfile = page.url == "/about-me/" %}
+  {% if isProfile %}
+  {% set person = settings.site.author | personData %}
+  {% include "partials/author-profile.njk" %}
+  {% elif terminalHeader %}
   <header class="article-header">
     <p class="eyebrow">Profilo / README</p>
     <h1 class="display-title mt-3 text-4xl sm:text-5xl lg:text-6xl text-text-strong">{{ title }}</h1>
@@ -18,5 +22,18 @@ layout: layouts/base.njk
     {{ content | safe }}
   </div>
 
+  {% if isProfile and (person.sameAs | length or settings.site.author.email) %}
+  <section class="profile-contacts prose prose-lg mt-8 max-w-none" aria-labelledby="profile-contacts-title">
+    <h2 id="profile-contacts-title">Profili e contatti</h2>
+    <ul>
+      {% for url in person.sameAs %}
+      <li><a href="{{ url | safeUrl }}" rel="me">{% if url == settings.site.author.social.github %}GitHub{% elif url == settings.site.author.social.mastodon %}Mastodon{% elif url == settings.site.author.social.linkedin %}LinkedIn{% else %}{{ url }}{% endif %}</a></li>
+      {% endfor %}
+      {% if settings.site.author.email %}<li><a href="mailto:{{ settings.site.author.email }}">Email</a></li>{% endif %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% include "partials/author-sig.njk" %}
+  {% if page.url == "/about-me/" %}{% include "partials/jsonld.njk" %}{% endif %}
 </article>

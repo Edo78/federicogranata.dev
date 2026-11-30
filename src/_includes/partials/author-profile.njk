@@ -1,0 +1,22 @@
+<header class="article-header{% if person.image %} profile-header-with-photo{% endif %}" data-author-profile>
+  {% if person.image %}
+  <figure class="profile-photo">
+    <img data-author-photo src="{{ person.image | localImagePath }}" alt="Foto di {{ person.name }}" width="320" height="320" decoding="async">
+  </figure>
+  {% endif %}
+  <div class="profile-identity">
+    <p class="eyebrow">Profilo / README</p>
+    <h1 class="display-title mt-3 text-4xl sm:text-5xl lg:text-6xl text-text-strong">{{ title }}</h1>
+    <p class="display-title mt-5 text-2xl text-text-strong">{{ person.name }}{% if person.alternateName %} <span class="text-text-soft">({{ person.alternateName }})</span>{% endif %}</p>
+    {% if person.jobTitle %}<p class="meta-line mt-3">{{ person.jobTitle }}</p>{% endif %}
+  </div>
+  <div class="profile-intro">
+    {% if person.description %}<p class="lead-text mt-5{% if not person.image %} max-w-2xl{% endif %} text-text-soft">{{ person.description }}</p>{% endif %}
+  </div>
+</header>
+{% if person.knowsAbout | length %}
+<section class="prose prose-lg mt-10 max-w-none" aria-labelledby="expertise-title">
+  <h2 id="expertise-title">Di cosa mi occupo</h2>
+  <ul>{% for topic in person.knowsAbout %}<li>{{ topic }}</li>{% endfor %}</ul>
+</section>
+{% endif %}

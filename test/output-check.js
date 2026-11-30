@@ -5,6 +5,49 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
+test("the published profile and every article share one canonical structured author", () => {
+  const schemaFrom = html => {
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, 1);
+    return JSON.parse(scripts[0][1]);
+  };
+  const profileHtml = fs.readFileSync(path.join(OUTPUT_DIR, "about-me/index.html"), "utf8");
+  const profile = schemaFrom(profileHtml);
+  const manifest = JSON.parse(fs.readFileSync(path.join(OUTPUT_DIR, "mastodon-posts.json"), "utf8"));
+  const settings = require("../src/_data/settings.json");
+  assert.equal(profile["@type"], "ProfilePage");
+  assert.equal(profile.mainEntity["@id"], `${profile.url}#person`);
+  assert.equal(profile.url, profileHtml.match(/<link rel="canonical" href="([^"]+)"/)[1]);
+  for (const post of manifest.posts) {
+    const file = path.join(OUTPUT_DIR, decodeURIComponent(new URL(post.url).pathname), "index.html");
+    const html = fs.readFileSync(file, "utf8");
+    const article = schemaFrom(html);
+    assert.equal(article["@type"], "BlogPosting", `${file} must describe a blog article`);
+    assert.deepEqual(article.author, profile.mainEntity);
+    assert.equal(article.url, html.match(/<link rel="canonical" href="([^"]+)"/)[1]);
+    assert.deepEqual(article.mainEntityOfPage, { "@type": "WebPage", "@id": article.url });
+    const category = settings.categories.find(item => new URL(post.url).pathname.startsWith(`/${item.slug}/`));
+    assert.equal(article.articleSection, category.name);
+    assert.equal(article.inLanguage, settings.site.language);
+    if (article.keywords) assert.ok(!article.keywords.includes("post"));
+  }
+});
+
+test("only production public pages permit indexing and previews do not advertise a sitemap", () => {
+  const production = process.env.CONTEXT === "production";
+  for (const file of walk(OUTPUT_DIR).filter(file => file.endsWith(".html"))) {
+    const html = fs.readFileSync(file, "utf8");
+    const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
+    const admin = file.includes(`${path.sep}admin${path.sep}`);
+    assert.equal(noindex, !production || admin, `${file}: unexpected indexing policy`);
+  }
+  const headers = fs.readFileSync(path.join(OUTPUT_DIR, "_headers"), "utf8");
+  assert.equal(/X-Robots-Tag:\s*noindex/.test(headers), !production);
+  const robots = fs.readFileSync(path.join(OUTPUT_DIR, "robots.txt"), "utf8");
+  assert.equal(robots.includes("Sitemap:"), production);
+  assert.doesNotMatch(robots, /Disallow:\s*\//);
+});
+
 test("the blog verifies both personal and bot Mastodon identities in static HTML", () => {
   const html = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
   const head = html.split("</head>")[0];

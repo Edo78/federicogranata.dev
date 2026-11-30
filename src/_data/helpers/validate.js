@@ -41,10 +41,34 @@ function validateSettings(settings) {
   assert(!Number.isNaN(Date.parse(settings.site.feedFallbackDate)), "site.feedFallbackDate must be a valid date");
   assert(isValidTimezone(settings.site.timezone), "site.timezone must be an IANA timezone");
 
+  const author = settings.site.author;
+  assert(author && typeof author === "object" && !Array.isArray(author), "site.author must be an object");
+  assert(typeof author.name === "string" && author.name.trim(), "site.author.name is required");
+  for (const field of ["alternateName", "description", "jobTitle", "image"]) {
+    assert(author[field] == null || typeof author[field] === "string", `site.author.${field} must be text`);
+  }
+  for (const field of ["knowsAbout", "sameAs"]) {
+    assert(author[field] == null || (Array.isArray(author[field]) && author[field].every(value => typeof value === "string")),
+      `site.author.${field} must be a list of text values`);
+  }
+  for (const value of author.sameAs || []) {
+    if (!value.trim()) continue;
+    assert(isSafeUrl(value.trim(), { relative: false }), "site.author.sameAs must contain absolute HTTP(S) profile URLs");
+    const url = new URL(value.trim());
+    assert(!url.username && !url.password, "site.author.sameAs URLs must not contain credentials");
+  }
+  if (author.image?.trim()) {
+    assert(isSafeUrl(author.image.trim()), "site.author.image must be a safe image URL");
+    const image = new URL(author.image.trim(), settings.site.url);
+    assert(image.origin === new URL(settings.site.url).origin && !image.username && !image.password && image.pathname.startsWith("/img/"),
+      "site.author.image must use the local /img/ media folder");
+  }
+
   for (const [name, image] of Object.entries(settings.site.images || {})) {
     assert(Number.isInteger(image.width) && image.width > 0 && image.width <= 4000, `site.images.${name}.width must be between 1 and 4000`);
   }
   for (const [name, url] of Object.entries(settings.site.author?.social || {})) {
+    if (name === "linkedin" && (url == null || url === "")) continue;
     assert(isSafeUrl(url, { relative: false }), `site.author.social.${name} must be an absolute HTTP(S) URL`);
   }
 

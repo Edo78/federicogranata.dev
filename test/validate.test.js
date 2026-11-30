@@ -14,6 +14,35 @@ test("unsafe URL schemes are rejected", () => {
   assert.equal(isSafeUrl("https://example.com"), true);
 });
 
+test("author metadata rejects unsafe profile URLs and portraits outside the local media folder", () => {
+  for (const author of [
+    { sameAs: ["javascript:alert(1)"] },
+    { sameAs: ["/not-an-external-profile/"] },
+    { sameAs: ["https://user:password@profiles.example/"] },
+    { image: "javascript:alert(1)" },
+    { image: "https://external.example/portrait.jpg" },
+    { image: "/files/not-a-portrait.pdf" },
+    { image: "//external.example/portrait.jpg" },
+    { knowsAbout: "not a list" },
+    { description: { invalid: "not text" } },
+  ]) {
+    const invalid = structuredClone(settings);
+    Object.assign(invalid.site.author, author);
+    assert.throws(() => validateSettings(invalid), /author/);
+  }
+  const valid = structuredClone(settings);
+  Object.assign(valid.site.author, { image: "/img/portrait.jpg", sameAs: ["https://profiles.example/me"] });
+  assert.doesNotThrow(() => validateSettings(valid));
+});
+
+test("the optional LinkedIn social profile can be cleared without breaking legacy author settings", () => {
+  for (const linkedin of ["", null, undefined]) {
+    const valid = structuredClone(settings);
+    valid.site.author.social.linkedin = linkedin;
+    assert.doesNotThrow(() => validateSettings(valid));
+  }
+});
+
 test("pagination must be positive", () => {
   const invalid = structuredClone(settings);
   invalid.site.postsPerPage = 0;
