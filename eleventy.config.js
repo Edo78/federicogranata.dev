@@ -9,7 +9,7 @@ const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpe
 const { topicSlug, topicUrl } = require("./src/_data/helpers/topics.js");
 const { attachmentLinks } = require("./src/_data/helpers/attachments.js");
 const { articleId, discussionFor, publicationManifest } = require("./src/_data/helpers/mastodon.js");
-const { visiblePosts, scheduledPosts, scheduleManifest } = require("./src/_data/helpers/schedule.js");
+const { visiblePosts, scheduledPosts, scheduleManifest, visibilityOptions } = require("./src/_data/helpers/schedule.js");
 
 let _md; // shared markdown-it reference — assigned via amendLibrary below
 
@@ -40,11 +40,12 @@ function effectiveDate(...values) {
   return new Date(Math.max(...dates.map(value => value.valueOf())));
 }
 
-function isDevelopment() {
-  return process.env.ELEVENTY_ENV === "development";
-}
-
 module.exports = function (eleventyConfig) {
+  // One snapshot for page output, collections and the manifest, reset on each
+  // watch rebuild too. An article cannot fall between different clock reads.
+  let publicationTime = Date.now();
+  eleventyConfig.on("eleventy.before", () => { publicationTime = Date.now(); });
+  eleventyConfig.addGlobalData("publicationTime", () => publicationTime);
   // Read a fresh snapshot on each configuration reset, including CMS saves.
   const settings = JSON.parse(fs.readFileSync(path.join(__dirname, "src/_data/settings.json"), "utf8"));
   const { categorySlugs, categoryTopics, formatValues } = validateSettings(settings);
@@ -52,11 +53,11 @@ module.exports = function (eleventyConfig) {
   function getVisiblePosts(collectionApi) {
     const posts = collectionApi.getFilteredByTag("post");
     posts.forEach((post) => validatePost(post.data, categorySlugs, formatValues, categoryTopics));
-    return visiblePosts(posts, { includeAll: isDevelopment() });
+    return visiblePosts(posts, { ...visibilityOptions(), now: publicationTime });
   }
 
   function getScheduledPosts(collectionApi) {
-    return scheduledPosts(collectionApi.getFilteredByTag("post"));
+    return scheduledPosts(collectionApi.getFilteredByTag("post"), { now: publicationTime });
   }
 
   // --- Plugins ---
@@ -183,7 +184,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("canonicalUrl", value => new URL(value, settings.site.url).href);
   eleventyConfig.addFilter("fediverseArticleId", articleId);
   eleventyConfig.addFilter("mastodonDiscussion", discussionFor);
-  eleventyConfig.addFilter("scheduleManifest", (posts) => JSON.stringify(scheduleManifest(posts || []), null, 2));
+  eleventyConfig.addFilter("scheduleManifest", (posts) => JSON.stringify(scheduleManifest(posts || [], { now: publicationTime }), null, 2));
   eleventyConfig.addFilter("mastodonManifest", posts => JSON.stringify(publicationManifest(posts, settings.site.url, {
     context: process.env.CONTEXT,
     revision: process.env.COMMIT_REF,
@@ -214,7 +215,8 @@ module.exports = function (eleventyConfig) {
 
   // --- Collections ---
 
-  // All published posts in production; all posts in development.
+  // Due approved posts in production; approved future posts in deploy previews;
+  // all posts in the local development server.
   eleventyConfig.addCollection("posts", (collectionApi) => getVisiblePosts(collectionApi));
 
   // Posts marked as published but whose publication date is still in the future.

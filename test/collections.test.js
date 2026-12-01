@@ -32,6 +32,8 @@ function collectionsFor(posts, environment = "production") {
     addShortcode() {},
     amendLibrary() {},
     addWatchTarget() {},
+    on() {},
+    addGlobalData() {},
   });
   const previousEnvironment = process.env.ELEVENTY_ENV;
   process.env.ELEVENTY_ENV = environment;

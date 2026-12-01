@@ -52,7 +52,7 @@ collections:
 {% endfor %}
       - { label: "Topic", name: "tags", widget: "category-tags", required: false }
       # ── Status ────────────────────────────────────────────────
-      - { label: "Pubblicato", name: "published", widget: "boolean", default: false }
+      - { label: "Pubblicato", name: "published", widget: "boolean", default: false, hint: "Approva la pubblicazione: se la data è futura, l'articolo resta programmato fino a quel momento. Se disattivo, resta una bozza." }
       - { label: "In evidenza", name: "pinned", widget: "boolean", default: false, hint: "La home, ogni categoria e ogni topic mostrano il proprio post in evidenza più recente per data di pubblicazione." }
       - label: "Stato editoriale"
         name: "status"
@@ -64,7 +64,7 @@ collections:
           - { label: "Evergreen", value: "evergreen" }
           - { label: "Da rivedere", value: "needs-review" }
           - { label: "Archivio", value: "archived" }
-      - { label: "Data", name: "date", widget: "datetime" }
+      - { label: "Data", name: "date", widget: "datetime", hint: "Data e ora di pubblicazione. In produzione gli articoli futuri restano nascosti; nelle anteprime sono visibili." }
       - { label: "Aggiornato", name: "updated", widget: "datetime", required: false }
       - { label: "Ultima verifica tecnica", name: "lastVerified", widget: "datetime", required: false }
       # ── Media ─────────────────────────────────────────────────

@@ -32,15 +32,22 @@ function isPublished(post) {
   return !!(post && post.data && post.data.published === true);
 }
 
-function visiblePosts(posts, { includeAll = false, now = Date.now() } = {}) {
+function visibilityOptions({ environment = process.env.ELEVENTY_ENV, context = process.env.CONTEXT } = {}) {
+  return {
+    includeAll: environment === "development",
+    includeFuture: Boolean(context && context !== "production"),
+  };
+}
+
+function isVisiblePost(post, { includeAll = false, includeFuture = false, now = Date.now() } = {}) {
+  if (includeAll) return true;
+  const ms = postDateMs(post);
+  return isPublished(post) && Number.isFinite(ms) && (includeFuture || ms <= now);
+}
+
+function visiblePosts(posts, { includeAll = false, includeFuture = false, now = Date.now() } = {}) {
   if (!Array.isArray(posts)) return [];
-  const list = includeAll
-    ? posts.slice()
-    : posts.filter((post) => {
-        if (!isPublished(post)) return false;
-        const ms = postDateMs(post);
-        return Number.isFinite(ms) && ms <= now;
-      });
+  const list = posts.filter(post => isVisiblePost(post, { includeAll, includeFuture, now }));
   return list.sort((a, b) => postDateMs(b) - postDateMs(a));
 }
 
@@ -55,7 +62,7 @@ function scheduledPosts(posts, { now = Date.now() } = {}) {
     .sort((a, b) => postDateMs(a) - postDateMs(b));
 }
 
-function scheduleManifest(posts, { now = Date.now(), generatedAt = new Date() } = {}) {
+function scheduleManifest(posts, { now = Date.now(), generatedAt = new Date(now) } = {}) {
   const items = scheduledPosts(posts, { now }).map((post) => ({
     at: new Date(postDateMs(post)).toISOString(),
   }));
@@ -69,6 +76,8 @@ function scheduleManifest(posts, { now = Date.now(), generatedAt = new Date() } 
 module.exports = {
   postDateMs,
   isPublished,
+  isVisiblePost,
+  visibilityOptions,
   visiblePosts,
   scheduledPosts,
   scheduleManifest,

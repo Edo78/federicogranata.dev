@@ -1,3 +1,5 @@
+const { isVisiblePost, visibilityOptions } = require("../../_data/helpers/schedule");
+
 function isDevelopment() {
   return process.env.ELEVENTY_ENV === "development";
 }
@@ -5,7 +7,7 @@ function isDevelopment() {
 module.exports = {
   eleventyComputed: {
     permalink: (data) => {
-      if (!isDevelopment() && !data.published) return false;
+      if (!isVisiblePost({ data, date: data.date }, { ...visibilityOptions(), now: data.publicationTime })) return false;
       return `/${data.category}/${data.page.fileSlug}/`;
     },
     eleventyExcludeFromCollections: (data) => !isDevelopment() && !data.published,
