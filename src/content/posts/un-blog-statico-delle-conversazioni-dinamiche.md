@@ -8,10 +8,11 @@ format: nota
 tags:
   - blog
   - architettura-software
-published: false
+  - fediverso
+published: true
 pinned: false
 status: current
-date: 2026-12-01T08:48:00.000+01:00
+date: 2026-12-01T08:50:00.000+01:00
 cover: /img/rete-federata-attorno-al-blog.png
 coverAlt: Illustrazione di un blog statico collegato a una rete decentralizzata
   di conversazioni, rappresentativa dell'integrazione con il fediverso.
