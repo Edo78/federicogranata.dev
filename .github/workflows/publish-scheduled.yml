@@ -1,0 +1,59 @@
+name: Scheduled publication
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: scheduled-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-when-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check /scheduled.json and trigger build if due
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://blog.federicogranata.dev' }}
+          BUILD_HOOK: ${{ secrets.SCHEDULED_BUILD_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUILD_HOOK:-}" ]; then
+            echo "SCHEDULED_BUILD_HOOK is not configured; skipping."
+            exit 0
+          fi
+          manifest_url="${SITE_URL%/}/scheduled.json"
+          echo "Fetching ${manifest_url}"
+          if ! payload=$(curl -fsSL --max-time 20 "$manifest_url"); then
+            echo "Unable to fetch ${manifest_url}; skipping without triggering a build."
+            exit 0
+          fi
+          due=$(MANIFEST="$payload" node -e '
+            const data = JSON.parse(process.env.MANIFEST);
+            const now = Date.now();
+            const list = Array.isArray(data.scheduled) ? data.scheduled : [];
+            const due = list.filter((s) => {
+              const t = Date.parse(s && s.at);
+              return Number.isFinite(t) && t <= now;
+            });
+            console.log(due.length);
+          ')
+          if [ "$due" = "0" ]; then
+            echo "No scheduled posts are due; exiting without rebuild."
+            exit 0
+          fi
+          echo "${due} scheduled post(s) due; triggering Netlify build hook."
+          http=$(curl -sS -o /tmp/hook.out -w "%{http_code}" --max-time 20 \
+            -X POST -H 'Content-Type: application/json' \
+            -d '{"trigger_title":"scheduled publication"}' "$BUILD_HOOK") || true
+          echo "Netlify responded with HTTP ${http}"
+          if [ "${http:0:1}" != "2" ]; then
+            echo "Build hook failed:"
+            sed -e 's/^/  /' /tmp/hook.out || true
+            exit 1
+          fi

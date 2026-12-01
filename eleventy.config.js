@@ -9,6 +9,7 @@ const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpe
 const { topicSlug, topicUrl } = require("./src/_data/helpers/topics.js");
 const { attachmentLinks } = require("./src/_data/helpers/attachments.js");
 const { articleId, discussionFor, publicationManifest } = require("./src/_data/helpers/mastodon.js");
+const { visiblePosts, scheduledPosts, scheduleManifest } = require("./src/_data/helpers/schedule.js");
 
 let _md; // shared markdown-it reference — assigned via amendLibrary below
 
@@ -51,9 +52,11 @@ module.exports = function (eleventyConfig) {
   function getVisiblePosts(collectionApi) {
     const posts = collectionApi.getFilteredByTag("post");
     posts.forEach((post) => validatePost(post.data, categorySlugs, formatValues, categoryTopics));
-    return posts
-      .filter((post) => isDevelopment() || post.data.published)
-      .sort((a, b) => b.date - a.date);
+    return visiblePosts(posts, { includeAll: isDevelopment() });
+  }
+
+  function getScheduledPosts(collectionApi) {
+    return scheduledPosts(collectionApi.getFilteredByTag("post"));
   }
 
   // --- Plugins ---
@@ -180,6 +183,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("canonicalUrl", value => new URL(value, settings.site.url).href);
   eleventyConfig.addFilter("fediverseArticleId", articleId);
   eleventyConfig.addFilter("mastodonDiscussion", discussionFor);
+  eleventyConfig.addFilter("scheduleManifest", (posts) => JSON.stringify(scheduleManifest(posts || []), null, 2));
   eleventyConfig.addFilter("mastodonManifest", posts => JSON.stringify(publicationManifest(posts, settings.site.url, {
     context: process.env.CONTEXT,
     revision: process.env.COMMIT_REF,
@@ -212,6 +216,11 @@ module.exports = function (eleventyConfig) {
 
   // All published posts in production; all posts in development.
   eleventyConfig.addCollection("posts", (collectionApi) => getVisiblePosts(collectionApi));
+
+  // Posts marked as published but whose publication date is still in the future.
+  // Drives /scheduled.json so a lightweight cron workflow can trigger a rebuild
+  // when any of these timestamps becomes due.
+  eleventyConfig.addCollection("scheduledPosts", (collectionApi) => getScheduledPosts(collectionApi));
 
   // Multiple posts may stay pinned; archives feature the newest visible one
   // globally or within their category, by publication date.

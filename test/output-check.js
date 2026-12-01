@@ -377,3 +377,24 @@ test("GoatCounter is enabled only on public production pages", () => {
     );
   }
 });
+
+test("the production build publishes a scheduled-publication manifest with safe shape", () => {
+  const manifestPath = path.join(__dirname, "..", "_site", "scheduled.json");
+  const raw = fs.readFileSync(manifestPath, "utf8");
+  const payload = JSON.parse(raw);
+  assert.ok(typeof payload.generatedAt === "string" && !Number.isNaN(Date.parse(payload.generatedAt)),
+    "generatedAt must be a valid ISO timestamp");
+  assert.ok(Array.isArray(payload.scheduled), "scheduled must be an array");
+  const allowedKeys = new Set(["at"]);
+  for (const entry of payload.scheduled) {
+    const keys = Object.keys(entry);
+    assert.deepEqual(keys, ["at"], `scheduled entry must only expose 'at' (got ${keys.join(",")})`);
+    assert.ok(allowedKeys.has("at"));
+    assert.ok(typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at)),
+      `scheduled entry 'at' must be an ISO timestamp (got ${entry.at})`);
+  }
+  // No real scheduled posts exist in the repository yet, so the production build
+  // must not surface any — this also protects against accidental leaks.
+  assert.equal(payload.scheduled.length, 0,
+    "production build currently expects an empty scheduled list");
+});
