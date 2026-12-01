@@ -32,6 +32,10 @@ Mastodon manifest and the schedule. Future pages are not emitted at their
 direct URLs in production. Crossing a deadline while rendering does not remove
 a timestamp until a build actually makes the article visible.
 
+`npm run build` removes the generated `_site` directory before creating CSS and
+HTML. This prevents pages emitted by an earlier preview or development build
+from remaining reachable in production when their permalink is now disabled.
+
 ## How the system knows when to rebuild
 
 At build time Eleventy publishes `/scheduled.json`, a minimal manifest listing

@@ -16,6 +16,7 @@ function fixture(t, { advanceAtManifest = false } = {}) {
   for (const file of ["eleventy.config.js", "package.json", ".eleventyignore"]) {
     fs.copyFileSync(path.join(ROOT, file), path.join(workspace, file));
   }
+  fs.copyFileSync(path.join(ROOT, "tailwind.css"), path.join(workspace, "tailwind.css"));
   if (advanceAtManifest) {
     fs.renameSync(path.join(workspace, "eleventy.config.js"), path.join(workspace, "base-config.cjs"));
     fs.writeFileSync(path.join(workspace, "eleventy.config.js"), `
@@ -56,11 +57,15 @@ Private article content for ${slug}.
   fs.writeFileSync(path.join(workspace, "clock.cjs"), "Date.now = () => Date.parse(process.env.FIXTURE_NOW);\n");
   const output = path.join(workspace, "_site");
   return {
-    build(now = BEFORE, context = "production") {
-      fs.rmSync(output, { recursive: true, force: true });
-      execFileSync(process.execPath, ["--require", path.join(workspace, "clock.cjs"), path.join(ROOT, "node_modules/.bin/eleventy")], {
+    build(now = BEFORE, context = "production", { environment = "production", clean = true, viaNpm = false } = {}) {
+      if (clean) fs.rmSync(output, { recursive: true, force: true });
+      const command = viaNpm ? "npm" : process.execPath;
+      const args = viaNpm ? ["run", "build"] : ["--require", path.join(workspace, "clock.cjs"), path.join(ROOT, "node_modules/.bin/eleventy")];
+      execFileSync(command, args, {
         cwd: workspace, stdio: "pipe",
-        env: { ...process.env, FIXTURE_NOW: now, CONTEXT: context, ELEVENTY_ENV: "production" },
+        env: { ...process.env, FIXTURE_NOW: now, CONTEXT: context, ELEVENTY_ENV: environment,
+          ...(viaNpm ? { NODE_OPTIONS: `--require ${path.join(workspace, "clock.cjs")}` } : {}),
+        },
       });
     },
     exists: file => fs.existsSync(path.join(output, file)),
@@ -114,4 +119,21 @@ test("a post becoming due during rendering stays in the schedule until a build p
   assert.deepEqual(JSON.parse(site.read("scheduled.json")), {
     generatedAt: BEFORE, scheduled: [{ at: DUE }, { at: "2026-12-01T12:00:00.000Z" }],
   });
+});
+
+test("the production npm build removes future and draft pages left by development or preview builds", t => {
+  for (const [context, environment] of [["dev", "development"], ["deploy-preview", "production"]]) {
+    const site = fixture(t);
+    site.build(BEFORE, context, { environment });
+    assert.equal(site.exists("tecnologia/future-secret/index.html"), true);
+    assert.equal(site.exists("tecnologia/unapproved-draft/index.html"), environment === "development");
+    // Deliberately retain the output: the production command itself must clean it.
+    site.build(BEFORE, "production", { clean: false, viaNpm: true });
+    assert.equal(site.exists("tecnologia/future-secret/index.html"), false);
+    assert.equal(site.exists("tecnologia/later-secret/index.html"), false);
+    assert.equal(site.exists("tecnologia/unapproved-draft/index.html"), false);
+    assert.equal(site.exists("tecnologia/already-live/index.html"), true);
+    assert.ok(site.read("css/style.css").length > 0);
+    assert.deepEqual(JSON.parse(site.read("scheduled.json")).scheduled, [{ at: DUE }, { at: "2026-12-01T12:00:00.000Z" }]);
+  }
 });
