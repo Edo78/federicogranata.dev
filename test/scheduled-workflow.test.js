@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const yaml = require("js-yaml");
 
 const workflow = yaml.load(fs.readFileSync(path.join(__dirname, "../.github/workflows/publish-scheduled.yml"), "utf8"));
-const step = workflow.jobs["trigger-when-due"].steps[0];
+const step = workflow.jobs["trigger-when-due"].steps.find(item => item.id === "check");
 const NOW = "2026-12-01T10:00:00.000Z";
 
 function execute(t, { timestamps = [], scenario = "ok", hook = "https://api.netlify.com/build_hooks/private-test-hook?trigger_branch=wrong", manifest } = {}) {
@@ -29,9 +29,9 @@ global.fetch = async (input, options = {}) => {
 };
 `);
   const result = spawnSync("bash", ["-e", "-c", step.run], {
-    encoding: "utf8", timeout: 10000,
+    encoding: "utf8", timeout: 10000, cwd: path.join(__dirname, ".."),
     env: { ...process.env, NODE_OPTIONS: `--require ${preload}`, REQUEST_LOG: requests,
-      BUILD_HOOK: hook, SITE_URL: "https://blog.example", SCENARIO: scenario,
+      SCHEDULED_BUILD_HOOK: hook, SITE_URL: "https://blog.example", SCENARIO: scenario,
       MANIFEST: manifest || JSON.stringify({ generatedAt: "2026-12-01T09:00:00.000Z", scheduled: timestamps.map(at => ({ at })) }),
     },
   });
@@ -57,19 +57,28 @@ test("one or more due timestamps trigger exactly one build of main", t => {
   const posts = result.calls.filter(call => call.method === "POST");
   assert.equal(posts.length, 1);
   assert.equal(new URL(posts[0].url).searchParams.get("trigger_branch"), "main");
-  assert.equal(posts[0].redirect, "error");
+  assert.equal(posts[0].redirect, "manual");
   assert.equal(posts[0].body, "{}");
 });
 
-test("missing hook or an unavailable manifest never triggers a build", t => {
+test("missing hook skips the manual fallback; unavailable manifests fail without triggering builds", t => {
   const missing = execute(t, { hook: "" });
   assert.equal(missing.status, 0);
   assert.equal(missing.calls.length, 0);
   for (const scenario of ["unavailable", "network-error"]) {
     const result = execute(t, { scenario, timestamps: [NOW] });
-    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /Schedule fetch failed/);
     assert.ok(result.calls.every(call => call.method === "GET"));
   }
+});
+
+test("GitHub has no automatic scheduler and the manual fallback checks out only the Worker code", () => {
+  assert.ok(!workflow.on.schedule);
+  assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
+  const checkout = workflow.jobs["trigger-when-due"].steps[0];
+  assert.equal(checkout.with["sparse-checkout"], "workers/scheduled-publication");
+  assert.equal(checkout.with["persist-credentials"], false);
 });
 
 test("invalid schedule data or failed hooks produce a visible failure without leaking the hook", t => {

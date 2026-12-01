@@ -3,3 +3,6 @@ node_modules/
 .serve.log
 .planning/
 .remember/
+.wrangler/
+.dev.vars
+.dev.vars.*

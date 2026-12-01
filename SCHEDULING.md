@@ -50,22 +50,24 @@ future:
 No titles, slugs, or URLs are exposed — only the moments at which something is
 due to appear.
 
-The `.github/workflows/publish-scheduled.yml` workflow requests a run every
-15 minutes. GitHub schedules can be delayed or dropped, so this is not a
-guaranteed publication deadline.
-It fetches `/scheduled.json` from the live site, checks whether any entry has
-`at <= now`, and — only when something is due — triggers the Netlify build
-hook `SCHEDULED_BUILD_HOOK`. The resulting rebuild regenerates the site, the
-new article becomes reachable, and the next `/scheduled.json` no longer
-contains that entry. No repository checkout or frontmatter scan is needed.
+The Cloudflare Worker in `workers/scheduled-publication/` has a Cron Trigger
+every 15 minutes (UTC). It fetches `/scheduled.json` from the live site, checks
+whether any entry has `at <= now`, and — only when something is due — triggers
+the Netlify build hook `SCHEDULED_BUILD_HOOK`. The resulting rebuild regenerates
+the site, the new article becomes reachable, and the next `/scheduled.json` no
+longer contains that entry. No GitHub execution, repository checkout or
+frontmatter scan is needed for the periodic check.
 Several due timestamps still produce only one hook request per run. Until a
 successful deploy updates the manifest, a later run can request another build.
 
-If the workflow cannot reach `/scheduled.json` (temporary network issue), it
-exits cleanly without triggering a build.
-Invalid manifest data or a failed build hook instead fails the run visibly.
-Hook responses and secret URLs are not printed to the logs. The hook request
-explicitly selects `main`, regardless of the hook's configured default branch.
+Missing configuration, unavailable/invalid manifests and failed hooks fail the
+Cron invocation visibly, without requesting additional builds. Hook responses
+and secret URLs are not printed to the logs. Redirects are not followed. The
+hook request explicitly selects `main`, regardless of its configured default
+branch. Each HTTP operation has a 10-second timeout.
+
+The Worker has no public HTTP endpoint: both `workers.dev` and version preview
+URLs are disabled, and only the scheduled handler is exported by default.
 
 ## Timezones
 
@@ -74,27 +76,76 @@ converts them to UTC when emitting `/scheduled.json`. The workflow compares
 timestamps in UTC via `Date.parse`. In practice: pick the time you want the
 article to appear in your local time — the system handles the conversion.
 
-## Required secrets and variables
+## Cloudflare configuration and activation
 
-Configured in GitHub **Settings → Secrets and variables → Actions**:
+Use the **Workers Free** plan. This task uses one Cron Trigger and about 96
+invocations/day, within the documented free limits (5 Cron Triggers/account and
+100,000 requests/day). The Worker has no dependencies, storage bindings or paid
+features. Network waits do not consume its CPU allowance. No domain/DNS
+migration is needed; the blog stays on Netlify.
 
-- Secret `SCHEDULED_BUILD_HOOK` — a Netlify build hook URL dedicated to the
-  scheduled-publication workflow. Create it in Netlify under
-  **Project configuration → Build & deploy → Build hooks**, branch `main`.
-- Optional variable `SITE_URL` — overrides the default
-  `https://blog.federicogranata.dev` used when fetching `/scheduled.json`.
+The configuration is `workers/scheduled-publication/wrangler.jsonc`:
 
-If `SCHEDULED_BUILD_HOOK` is absent, the workflow logs a skip and exits
-without errors.
+- `SITE_URL` is the production site URL, not a Deploy Preview.
+- `SCHEDULED_BUILD_HOOK` must be a **Cloudflare secret**, containing the dedicated
+  Netlify build hook URL for this site. It is not stored in the repository.
+  The existing GitHub secret is separate and cannot be read back or transferred
+  automatically.
+
+Run the following commands from the repository root with Node 22:
+
+```sh
+npx --yes wrangler@4.170.0 login
+npx --yes wrangler@4.170.0 whoami
+npx --yes wrangler@4.170.0 deploy --config workers/scheduled-publication/wrangler.jsonc --dry-run
+```
+
+After this PR has been merged and production serves `/scheduled.json`, deploy
+the Worker and immediately configure its secret using the interactive prompt:
+
+```sh
+npx --yes wrangler@4.170.0 deploy --config workers/scheduled-publication/wrangler.jsonc
+npx --yes wrangler@4.170.0 secret put SCHEDULED_BUILD_HOOK --config workers/scheduled-publication/wrangler.jsonc
+```
+
+If the Cron fires before the secret is configured, it fails explicitly without
+making HTTP requests. Wrangler stores the secret on Cloudflare. If the account
+contains multiple Cloudflare accounts, select the intended account before
+deploying; an explicit `CLOUDFLARE_ACCOUNT_ID` may be used for that selection.
+Do not paste the hook into shell arguments, commits or chat.
+
+Inspect the configured Cron and invocation logs in **Workers & Pages →
+federicogranata-scheduled-publication**. Cron changes can take up to 15 minutes
+to propagate, and the Past Cron Events view may lag initially. Each invocation
+logs `scheduledAt`, `startedAt`, `delayMs`, its decision (`no-due-posts`,
+`build-requested`, or `failed`) and the manifest timestamp. Neither secret URLs
+nor article titles are logged.
+
+After propagation, observe several hours of operation: expect four invocations
+per hour, inspect their delays and failures, and then test a scheduled article
+through publication. Local tests and packaging alone do not verify the actual
+production Cron frequency.
+
+## GitHub manual fallback
+
+`.github/workflows/publish-scheduled.yml` now exposes **workflow_dispatch only**;
+its automatic GitHub cron is removed. It imports the same Worker implementation
+and sparsely checks out only the Worker folder (plus Git root files). It needs
+the existing GitHub secret `SCHEDULED_BUILD_HOOK` and optionally `SITE_URL`.
+The manual fallback skips if its hook is missing; HTTP/manifest errors fail the
+run visibly. This is an emergency/manual tool, not the publication clock.
 
 ## Interactions with the Mastodon bot
 
-The Mastodon bot reads the live production manifest and announces only posts
-that are already online. A scheduled post stays invisible to the bot until the
-rebuild has made it public; once live, the bot will pick it up on its next
-scheduled run. **No changes to the bot are required.**
+The Mastodon synchronizer reads the live production manifest and announces only
+posts that are already online. A scheduled post stays invisible to it until a
+rebuild makes the post public; after that, a Mastodon synchronization can announce
+it using the existing registry.
 
-The same GitHub scheduling delay applies to announcements. A successful old
+This Worker replaces the scheduled-publication timer only. The Mastodon
+workflow is still separate; its current GitHub scheduling delay applies to
+announcements. The post-production-deploy trigger discussed for Mastodon is not
+implemented by this Worker. A successful old
 run does not imply it has inspected a subsequently published article. The
 workflow can also be started manually to reconcile the current live manifest;
 its registry prevents an already recorded article from being announced again.
@@ -103,6 +154,12 @@ its registry prevents an already recorded article from being announced again.
 
 Tests build isolated sites before and at a deadline, check direct URLs and all
 public indexes, verify preview behavior, and simulate a deadline crossing while
-the schedule is rendered. The workflow tests execute the actual YAML step with
-mocked HTTP requests: empty/future schedules make no POST, due schedules make
-one POST for `main`, and failures never reveal the hook URL.
+the schedule is rendered. The Worker tests cover the actual scheduled handler,
+timing logs, delayed invocations, empty/future/due manifests, redirects, failures
+and secret-safe logging. The manual fallback tests execute the actual YAML step
+with mocked HTTP requests and the same Worker code. Neither suite calls a real
+build hook.
+
+References: [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/),
+[scheduled handler](https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/),
+[Workers limits](https://developers.cloudflare.com/workers/platform/limits/).

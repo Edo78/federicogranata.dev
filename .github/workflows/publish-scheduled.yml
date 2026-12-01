@@ -1,8 +1,6 @@
-name: Scheduled publication
+name: Scheduled publication (manual fallback)
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -17,58 +15,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: workers/scheduled-publication
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
       - name: Check /scheduled.json and trigger build if due
+        id: check
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://blog.federicogranata.dev' }}
-          BUILD_HOOK: ${{ secrets.SCHEDULED_BUILD_HOOK }}
+          SCHEDULED_BUILD_HOOK: ${{ secrets.SCHEDULED_BUILD_HOOK }}
         run: |
-          node <<'NODE'
+          node --input-type=module <<'NODE'
+          import { checkSchedule } from './workers/scheduled-publication/index.mjs';
           async function run() {
-            if (!process.env.BUILD_HOOK) {
+            if (!process.env.SCHEDULED_BUILD_HOOK) {
               console.log("SCHEDULED_BUILD_HOOK is not configured; skipping.");
               return;
             }
-            let hook;
-            try { hook = new URL(process.env.BUILD_HOOK); }
-            catch { throw new Error("Invalid Netlify build hook configuration"); }
-            if (hook.origin !== "https://api.netlify.com" || !hook.pathname.startsWith("/build_hooks/") || hook.username || hook.password) {
-              throw new Error("Invalid Netlify build hook configuration");
-            }
-            hook.searchParams.set("trigger_branch", "main");
-            hook.searchParams.set("trigger_title", "scheduled publication");
-            let response;
-            try {
-              response = await fetch(new URL("/scheduled.json", process.env.SITE_URL), {
-                redirect: "error", signal: AbortSignal.timeout(20000),
-                headers: { "Cache-Control": "no-cache" },
-              });
-            } catch {
-              console.log("Schedule fetch failed; no build triggered.");
-              return;
-            }
-            if (!response.ok) {
-              console.log(`Schedule fetch returned HTTP ${response.status}; no build triggered.`);
-              return;
-            }
-            let data;
-            try { data = await response.json(); }
-            catch { throw new Error("Invalid schedule manifest JSON"); }
-            if (!data || !Array.isArray(data.scheduled) || !Number.isFinite(Date.parse(data.generatedAt)) ||
-                !data.scheduled.every(item => typeof item?.at === "string" && Number.isFinite(Date.parse(item.at)))) {
-              throw new Error("Invalid schedule manifest");
-            }
-            const now = Date.now();
-            const due = data.scheduled.filter(item => Date.parse(item.at) <= now).length;
-            if (!due) {
-              console.log("No scheduled posts are due; no build triggered.");
-              return;
-            }
-            const build = await fetch(hook, {
-              method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
-              headers: { "Content-Type": "application/json" }, body: "{}",
-            });
-            if (!build.ok) throw new Error(`Build hook failed (HTTP ${build.status})`);
-            console.log(`${due} scheduled post(s) due; Netlify rebuild requested for main.`);
+            console.log(JSON.stringify(await checkSchedule(process.env)));
           }
           run().catch(error => { console.error(error.message); process.exitCode = 1; });
           NODE
