@@ -42,6 +42,13 @@
       "statusId": "117702172683059642",
       "statusUrl": "https://mastodon.uno/@edo_e_le_sue_farneticazioni/117702172683059642",
       "publishedAt": "2026-11-29T22:50:25.170Z"
+    },
+    "un-blog-statico-delle-conversazioni-dinamiche": {
+      "state": "pending",
+      "articleUrl": "https://blog.federicogranata.dev/tecnologia/un-blog-statico-delle-conversazioni-dinamiche/",
+      "title": "Un blog statico, delle conversazioni dinamiche",
+      "startedAt": "2026-12-01T10:03:43.499Z",
+      "idempotencyKey": "4d877d835fb58d29e12a00691a3a091b1eaaaaa44d47167ccd1928806c29cec5"
     }
   }
 }
