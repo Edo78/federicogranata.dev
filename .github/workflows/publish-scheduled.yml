@@ -1,0 +1,42 @@
+name: Scheduled publication (manual fallback)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: scheduled-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-when-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: workers/scheduled-publication
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Check /scheduled.json and trigger build if due
+        id: check
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://blog.federicogranata.dev' }}
+          SCHEDULED_BUILD_HOOK: ${{ secrets.SCHEDULED_BUILD_HOOK }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { checkSchedule } from './workers/scheduled-publication/index.mjs';
+          async function run() {
+            if (!process.env.SCHEDULED_BUILD_HOOK) {
+              console.log("SCHEDULED_BUILD_HOOK is not configured; skipping.");
+              return;
+            }
+            console.log(JSON.stringify(await checkSchedule(process.env)));
+          }
+          run().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE

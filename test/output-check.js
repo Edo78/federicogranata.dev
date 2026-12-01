@@ -377,3 +377,20 @@ test("GoatCounter is enabled only on public production pages", () => {
     );
   }
 });
+
+test("the build publishes a timestamp-only scheduled-publication manifest with safe shape", () => {
+  const manifestPath = path.join(__dirname, "..", "_site", "scheduled.json");
+  const raw = fs.readFileSync(manifestPath, "utf8");
+  const payload = JSON.parse(raw);
+  assert.deepEqual(Object.keys(payload).sort(), ["generatedAt", "scheduled"]);
+  assert.ok(typeof payload.generatedAt === "string" && !Number.isNaN(Date.parse(payload.generatedAt)),
+    "generatedAt must be a valid ISO timestamp");
+  assert.ok(Array.isArray(payload.scheduled), "scheduled must be an array");
+  for (const entry of payload.scheduled) {
+    const keys = Object.keys(entry);
+    assert.deepEqual(keys, ["at"], `scheduled entry must only expose 'at' (got ${keys.join(",")})`);
+    assert.ok(typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at)),
+      `scheduled entry 'at' must be an ISO timestamp (got ${entry.at})`);
+    assert.ok(Date.parse(entry.at) > Date.parse(payload.generatedAt), "scheduled timestamps must follow the build snapshot");
+  }
+});
