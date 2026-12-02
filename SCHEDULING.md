@@ -146,13 +146,17 @@ posts that are already online. A scheduled post stays invisible to it until a
 rebuild makes the post public; after that, a Mastodon synchronization can announce
 it using the existing registry.
 
-This Worker replaces the scheduled-publication timer only. The Mastodon
-workflow is still separate; its current GitHub scheduling delay applies to
-announcements. The post-production-deploy trigger discussed for Mastodon is not
-implemented by this Worker. A successful old
-run does not imply it has inspected a subsequently published article. The
-workflow can also be started manually to reconcile the current live manifest;
-its registry prevents an already recorded article from being announced again.
+The Worker controls publication timing. After the production deploy is actually
+published, the Netlify `on-deploy` event function dispatches the existing
+Mastodon workflow. It requires a separate `MASTODON_DISPATCH_TOKEN` secret in
+Netlify (see MASTODON.md). The bot's credentials and registry writes stay in
+GitHub Actions. The registry-driven follow-up deploy and repeated events reach
+a stable no-op, without duplicate announcements or an endless build loop.
+
+The old GitHub cron is retained only as a secondary recovery path; its delay
+does not govern the primary deploy-to-announcement path. A successful old run
+does not imply it has inspected a subsequently published article. Manual
+workflow execution remains available for recovery.
 
 ## Verification
 
