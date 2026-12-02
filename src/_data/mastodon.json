@@ -49,6 +49,13 @@
       "statusId": "117710482666678240",
       "statusUrl": "https://mastodon.uno/@edo_e_le_sue_farneticazioni/117710482666678240",
       "publishedAt": "2026-12-01T10:03:45.453Z"
+    },
+    "la-libertà-di-scegliere-la-libertà-di-abbandonare": {
+      "state": "pending",
+      "articleUrl": "https://blog.federicogranata.dev/opinioni/la-libert%C3%A0-di-scegliere-la-libert%C3%A0-di-abbandonare/",
+      "title": "La libertà di scegliere, la libertà di abbandonare",
+      "startedAt": "2026-12-02T12:17:08.507Z",
+      "idempotencyKey": "84ea1093e5285dd014ce3b84ae5c84cebe2f102b928617f6adff79b03a1c88a3"
     }
   }
 }
