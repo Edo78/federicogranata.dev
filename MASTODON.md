@@ -7,11 +7,22 @@ con identificativo, URL canonico, data, revisione Git e hash del registro.
 Solo i deploy Netlify con `CONTEXT=production` producono un manifest utilizzabile
 dal bot. Il build non contatta Mastodon e non necessita di token.
 
-Il workflow **Mastodon publication**, eseguito manualmente o circa ogni 15 minuti,
-legge il manifest **dal dominio pubblico di produzione**, verifica che la sua
-revisione appartenga alla cronologia di `main`, poi confronta gli articoli con
-`src/_data/mastodon.json` su `main`. I tempi delle esecuzioni pianificate GitHub
-non sono garantiti: gli annunci possono arrivare più tardi.
+Il trigger principale è il completamento di un deploy **pubblicato in
+produzione da `main`**. La funzione Netlify `on-deploy` si iscrive a
+`deploySucceeded` e avvia il workflow GitHub **Mastodon publication** tramite
+`workflow_dispatch`. Non pubblica durante la build e non contatta direttamente
+Mastodon: attende che HTML, copertine e manifest siano online.
+
+Il workflow legge il manifest **dal dominio pubblico di produzione**, verifica
+che la sua revisione appartenga alla cronologia di `main`, poi confronta gli
+articoli con `src/_data/mastodon.json` su `main`. Le esecuzioni manuali e il cron
+GitHub esistente restano disponibili come recupero secondario. Il cron non è
+usato come orologio principale e i suoi tempi non sono garantiti.
+
+Per un articolo programmato il flusso è: **scadenza → controllo Cloudflare →
+deploy pubblicato → sincronizzazione Mastodon**. Il deploy iniziale che contiene
+solo una programmazione futura non genera annunci perché il manifest pubblico
+non contiene ancora quell'articolo.
 
 Alla **prima attivazione** tutti gli articoli già pubblicati vengono registrati
 come `baseline`, senza annunciarli. Eseguire quindi la prima sincronizzazione
@@ -34,6 +45,12 @@ Il build hook è esplicito perché i commit effettuati con `GITHUB_TOKEN` non
 innescano altri workflow GitHub. L'hash del registro nel manifest consente di
 ritentare il rebuild nelle esecuzioni successive se il deploy non è ancora
 aggiornato. Le preview non vengono mai usate per gli annunci.
+
+Il deploy che aggiorna gli ID del registro scatena anch'esso la sincronizzazione.
+Il registro ha però già gli articoli nello stato `posted`, e il nuovo manifest
+ne contiene l'hash aggiornato: il workflow termina senza nuovo annuncio,
+commit o build hook. Lo stesso vale per un evento ripetuto. Il gruppo di
+concorrenza GitHub esistente serializza le sincronizzazioni.
 
 ## Configurazione
 
@@ -75,6 +92,45 @@ Conservare l'URL completo come secret: può avviare build.
 
 La funzione `mastodon-comments` viene distribuita insieme al sito. Non richiede
 token Mastodon nelle variabili Netlify: legge solo conversazioni pubbliche.
+
+#### Avvio automatico dopo il deploy
+
+La funzione `netlify/functions/on-deploy.mjs` usa l'API eventi di Netlify.
+Netlify verifica la firma delle invocazioni di piattaforma prima di consegnarle
+alla funzione; non è un webhook HTTP pubblico. Il codice accetta soltanto
+eventi con contesto `production`, branch `main`, stato `ready`, data di
+pubblicazione e revisione Git validi. Preview, branch deploy, build fallite o
+deploy non pubblicati vengono ignorati. Il campo del contesto nell'evento è la
+fonte primaria, perché `CONTEXT` potrebbe non essere presente nel runtime.
+
+Per attivarlo, creare un **fine-grained personal access token GitHub**:
+
+1. In GitHub, **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token**.
+2. Scegliere `Edo78` come proprietario e selezionare **solo** il repository
+   `federicogranata.dev`.
+3. Nei permessi del repository concedere **Actions: Read and write**. Non serve
+   `Contents: write` a questo token: gli aggiornamenti del registro sono eseguiti
+   dal `GITHUB_TOKEN` del workflow esistente.
+4. Salvare il token in Netlify come variabile segreta **`MASTODON_DISPATCH_TOKEN`**,
+   nello scope **Functions** e nel contesto **Production**.
+
+Il token va configurato su Netlify prima del deploy di produzione di questa
+funzionalità; non nel CMS, in Cloudflare o nel repository. Non è il token
+Mastodon e non è il build hook. La funzione invia solo un POST autenticato
+all'API GitHub del workflow `mastodon.yml`, con `ref: main`.
+
+Nei log Netlify cercare l'evento `mastodon-after-deploy` e le azioni `dispatched`,
+`ignored` o `failed`, insieme a ID del deploy e revisione Git. La funzione non
+registra token, header di autorizzazione o risposte GitHub. Mancanza del token,
+permessi insufficienti o errori di rete fanno fallire visibilmente
+l'invocazione. Non si presume una garanzia di retry dell'evento: per recuperare
+si può avviare manualmente il workflow GitHub; resta anche il cron secondario.
+Un dispatch accettato non equivale ancora a un annuncio riuscito: verificarne
+l'esito nel workflow e il conseguente aggiornamento del registro.
+
+Riferimenti: [eventi Netlify](https://docs.netlify.com/build/functions/trigger-on-events/),
+[API workflow dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event).
 
 ### GitHub — Settings → Secrets and variables → Actions
 
@@ -149,4 +205,7 @@ si ferma se l'account configurato non coincide con quello del registro.
 `npm run check` esegue test di baseline, idempotenza, interruzioni, riconciliazione,
 filtri di pubblicazione, validazione del manifest e proxy commenti, oltre ai
 controlli esistenti di build/output. I test usano API simulate e non pubblicano
-post. Il collaudo reale richiede account, secret, merge e deploy di produzione.
+post. I test del collegamento Netlify simulano un rilascio programmato, il deploy
+del registro e la ripetizione dell'evento, verificando un solo annuncio e
+l'assenza di catene di build. Il collaudo reale richiede il secret Netlify,
+merge e deploy di produzione.
