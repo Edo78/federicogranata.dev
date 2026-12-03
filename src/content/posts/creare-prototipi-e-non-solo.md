@@ -17,7 +17,7 @@ coverAlt: "Una stampante 3D circondata da componenti e strumenti di progettazion
 
 > **Nota d'archivio — dicembre 2026**
 >
-> Conservo questo articolo come testimonianza del mio interesse per la stampa 3D nel 2022. Il testo rimane quello dell'epoca: esperienze e progetti citati vanno letti in quel contesto, non come attività in corso o anticipazioni di nuovi contenuti.
+> Questo articolo racconta le mie sperimentazioni con la stampa 3D nel 2022 e ne conserva il testo originale. La curiosità è rimasta, e mi piacerebbe tornare a darle forma con nuovi progetti.
 
 Ormai è qualche anno che ho comprato una Creality Ender 3. Stampante entry level (ormai si trovano modelli più recenti) basata su tecnologia FDM in cui l'oggetto viene creato estrudendo sottili strati di materiale plastico uno sopra l'altro.
 
