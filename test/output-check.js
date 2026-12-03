@@ -190,8 +190,11 @@ test("internal page assets and links resolve", () => {
     const html = fs.readFileSync(file, "utf8");
     const references = html.matchAll(/\b(?:href|src)="(\/[^"?#]*)/g);
     for (const match of references) {
-      const relativePath = match[1].endsWith("/") ? `${match[1]}index.html` : match[1];
-      assert.ok(fs.existsSync(path.join(OUTPUT_DIR, relativePath)), `${file} references missing ${match[1]}`);
+      const assetPath = decodeURIComponent(match[1]);
+      const relativePath = assetPath.endsWith("/") ? `${assetPath}index.html` : assetPath;
+      const resolvedPath = path.resolve(OUTPUT_DIR, `.${relativePath}`);
+      assert.ok(resolvedPath.startsWith(`${OUTPUT_DIR}${path.sep}`), `${file} references a path outside the output directory: ${match[1]}`);
+      assert.ok(fs.existsSync(resolvedPath), `${file} references missing ${match[1]}`);
     }
   }
 });
