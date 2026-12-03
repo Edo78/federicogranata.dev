@@ -10,6 +10,7 @@ published: true
 pinned: false
 status: evergreen
 date: 2022-02-05T17:58:27+01:00
+lastVerified: 2026-12-03
 cover: /img/scrivo-non-solo-post.jpg
 coverAlt: "Una penna stilografica appoggiata su un foglio scritto a mano."
 ---
