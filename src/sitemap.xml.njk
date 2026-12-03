@@ -21,9 +21,11 @@ eleventyExcludeFromCollections: true
   </url>
   {% endfor %}
   {% for topicPage in collections.topicPages %}
+  {% if topicPage.totalPosts > 0 %}
   <url>
     <loc>{{ topicPage.topic.url | canonicalUrl }}{% if topicPage.pageIndex > 0 %}page/{{ topicPage.pageIndex + 1 }}/{% endif %}</loc>
   </url>
+  {% endif %}
   {% endfor %}
   {% for staticPage in collections.page %}
   <url>

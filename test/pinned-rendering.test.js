@@ -93,6 +93,7 @@ Featured content without a cover.
       env: {
         ...process.env,
         ELEVENTY_ENV: "production",
+        CONTEXT: "production",
       },
       stdio: "pipe",
     }
@@ -133,4 +134,36 @@ Featured content without a cover.
       );
     });
   }
+
+  const output = file => fs.readFileSync(path.join(workspace, "_site", file), "utf8");
+  const topic = "narrativa/tag/romanzo/index.html";
+  const canonical = output(topic).match(/<link rel="canonical" href="([^"]+)"/)[1];
+  assert.match(output(topic), /name="robots" content="noindex, follow"/);
+  assert.ok(!output("sitemap.xml").includes(`<loc>${canonical}</loc>`));
+  for (const populated of ["opinioni/tag/blog/index.html", "tecnologia/tag/javascript/index.html"]) {
+    assert.doesNotMatch(output(populated), /name="robots" content="noindex/);
+    const url = output(populated).match(/<link rel="canonical" href="([^"]+)"/)[1];
+    assert.ok(output("sitemap.xml").includes(`<loc>${url}</loc>`), "pinned-only topics remain indexable");
+  }
+
+  fs.writeFileSync(path.join(postsDir, "first-novel.md"), `---
+title: First novel
+description: First published novel
+status: current
+category: narrativa
+format: racconto
+tags: [romanzo]
+published: true
+pinned: true
+date: 2025-01-03T12:00:00Z
+---
+Novel content.
+`);
+  execFileSync(path.join(ROOT, "node_modules/.bin/eleventy"), [], {
+    cwd: workspace,
+    env: { ...process.env, ELEVENTY_ENV: "production", CONTEXT: "production" },
+    stdio: "pipe",
+  });
+  assert.doesNotMatch(output(topic), /name="robots" content="noindex/);
+  assert.ok(output("sitemap.xml").includes(`<loc>${canonical}</loc>`), "first publication restores sitemap membership automatically");
 });

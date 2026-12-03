@@ -39,10 +39,16 @@ test("only production public pages permit indexing and previews do not advertise
     const html = fs.readFileSync(file, "utf8");
     const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
     const admin = file.includes(`${path.sep}admin${path.sep}`);
-    assert.equal(noindex, !production || admin, `${file}: unexpected indexing policy`);
+    const emptyTopic = file.includes(`${path.sep}tag${path.sep}`) && html.includes("Non ci sono ancora articoli pubblicati su questo topic.");
+    assert.equal(noindex, !production || admin || emptyTopic, `${file}: unexpected indexing policy`);
   }
   const headers = fs.readFileSync(path.join(OUTPUT_DIR, "_headers"), "utf8");
-  assert.equal(/X-Robots-Tag:\s*noindex/.test(headers), !production);
+  assert.equal(/^\/\*\s*\n\s*X-Robots-Tag:\s*noindex/m.test(headers), !production);
+  const settings = require("../src/_data/settings.json");
+  for (const feed of ["/feed.xml", ...settings.categories.map(category => `/${category.slug}/feed.xml`)]) {
+    assert.ok(headers.includes(`${feed}\n  X-Robots-Tag: noindex`), `${feed} must be excluded from indexing`);
+    assert.match(fs.readFileSync(path.join(OUTPUT_DIR, feed), "utf8"), /<feed\b/);
+  }
   const robots = fs.readFileSync(path.join(OUTPUT_DIR, "robots.txt"), "utf8");
   assert.equal(robots.includes("Sitemap:"), production);
   assert.doesNotMatch(robots, /Disallow:\s*\//);
@@ -143,6 +149,15 @@ test("generated CMS options remain valid quoted YAML scalars", () => {
   assert.match(adminConfig, /\{ label: "Opinione", value: "opinione" \}/);
 });
 
+test("CMS defaults to descending publication date while retaining alternative sort fields", () => {
+  const yaml = require("js-yaml");
+  const config = yaml.load(fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8"));
+  const posts = config.collections.find(collection => collection.name === "posts");
+  assert.deepEqual(posts.sortable_fields, [
+    { field: "date", default_sort: "desc" }, "title", "description", "commit_author", "commit_date",
+  ]);
+});
+
 test("attachment media folders are rooted under assets instead of editorial collections", () => {
   const config = fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8");
   assert.match(config, /^media_folder: "src\/assets\/images"/m);
@@ -160,6 +175,13 @@ test("public pages have one h1 and the favicon is emitted", () => {
     assert.equal(h1Count, 1, `${file} should contain exactly one h1`);
   }
   assert.ok(fs.existsSync(path.join(OUTPUT_DIR, "favicon.svg")));
+  const ico = fs.readFileSync(path.join(OUTPUT_DIR, "favicon.ico"));
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 3);
+  assert.deepEqual([0, 1, 2].map(index => ico[6 + index * 16]), [16, 32, 48]);
+  const home = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
+  assert.match(home, /<link rel="icon" href="\/favicon.ico"/);
 });
 
 test("internal page assets and links resolve", () => {
@@ -174,7 +196,7 @@ test("internal page assets and links resolve", () => {
   }
 });
 
-test("sitemap follows all generated public HTML pages", () => {
+test("sitemap includes populated archives and excludes empty topics", () => {
   const sitemap = fs.readFileSync(path.join(OUTPUT_DIR, "sitemap.xml"), "utf8");
   const htmlFiles = walk(OUTPUT_DIR).filter((file) =>
     file.endsWith(".html") &&
@@ -186,7 +208,9 @@ test("sitemap follows all generated public HTML pages", () => {
     const html = fs.readFileSync(file, "utf8");
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(canonical, `${file} is missing a canonical URL`);
-    assert.match(sitemap, new RegExp(`<loc>${canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>`));
+    const entry = `<loc>${canonical}</loc>`;
+    const emptyTopic = file.includes(`${path.sep}tag${path.sep}`) && html.includes("Non ci sono ancora articoli pubblicati su questo topic.");
+    assert.equal(sitemap.includes(entry), !emptyTopic, `${file}: unexpected sitemap membership`);
   }
 });
 
