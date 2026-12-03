@@ -7,11 +7,17 @@ tags:
   - 3d-printing
 published: true
 pinned: false
-status: evergreen
+status: archived
 date: 2022-02-04T18:06:45+01:00
+updated: 2026-12-03
+lastVerified: 2026-12-03
 cover: /img/creare-prototipi-e-non-solo.jpg
 coverAlt: "Una stampante 3D circondata da componenti e strumenti di progettazione."
 ---
+
+> **Nota d'archivio — dicembre 2026**
+>
+> Questo articolo racconta il mio rapporto con la stampa 3D nel 2022 e lo conservo come testimonianza di quel periodo. Negli anni ho prestato la stampante a mio fratello, che me l'ha restituita diversi mesi fa, ma non l'ho ancora rimontata. La passione rimane, anche se al momento non la sto coltivando nella pratica. Lascio quindi il testo originale invariato: se tornerò a usarla, potrò riprendere l'argomento in un nuovo articolo.
 
 Ormai è qualche anno che ho comprato una Creality Ender 3. Stampante entry level (ormai si trovano modelli più recenti) basata su tecnologia FDM in cui l'oggetto viene creato estrudendo sottili strati di materiale plastico uno sopra l'altro.
 
