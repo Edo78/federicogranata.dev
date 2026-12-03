@@ -192,7 +192,9 @@ test("internal page assets and links resolve", () => {
     for (const match of references) {
       const assetPath = decodeURIComponent(match[1]);
       const relativePath = assetPath.endsWith("/") ? `${assetPath}index.html` : assetPath;
-      assert.ok(fs.existsSync(path.join(OUTPUT_DIR, relativePath)), `${file} references missing ${match[1]}`);
+      const resolvedPath = path.resolve(OUTPUT_DIR, `.${relativePath}`);
+      assert.ok(resolvedPath.startsWith(`${OUTPUT_DIR}${path.sep}`), `${file} references a path outside the output directory: ${match[1]}`);
+      assert.ok(fs.existsSync(resolvedPath), `${file} references missing ${match[1]}`);
     }
   }
 });
