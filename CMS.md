@@ -58,6 +58,22 @@ Il contesto `cms-oauth` in `netlify.toml` fissa esplicitamente il branch di scri
 del CMS. La configurazione locale mantiene `local_backend: true` soltanto in
 sviluppo: il proxy locale salva su disco e non verifica l'autenticazione OAuth.
 
+## Ordinamento dei post
+
+La raccolta **Posts** si apre per impostazione predefinita con **Data decrescente**:
+prima le date future, poi gli articoli recenti e infine quelli più vecchi. Si usa
+la data di pubblicazione del contenuto, non la data dell'ultimo commit.
+Dal menu di ordinamento restano disponibili titolo, descrizione, autore del
+commit e ultima modifica nel repository.
+
+Decap conserva la scelta di ordinamento del browser: una preferenza già salvata
+prevale sul nuovo default. In quel caso selezionare **Data → decrescente** nel
+pannello; una nuova sessione senza preferenze usa direttamente il default.
+
+Il backend GitHub pagina il caricamento dei file; ordinare per un campo del
+contenuto richiede a Decap di caricare l'intera raccolta. Con la crescita
+dell'archivio, controllare tempi di caricamento e limiti API GitHub.
+
 ## Copertine, allegati e bozze
 
 La cover può essere caricata e vista nell'anteprima prima del salvataggio: il

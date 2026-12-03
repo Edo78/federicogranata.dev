@@ -149,6 +149,15 @@ test("generated CMS options remain valid quoted YAML scalars", () => {
   assert.match(adminConfig, /\{ label: "Opinione", value: "opinione" \}/);
 });
 
+test("CMS defaults to descending publication date while retaining alternative sort fields", () => {
+  const yaml = require("js-yaml");
+  const config = yaml.load(fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8"));
+  const posts = config.collections.find(collection => collection.name === "posts");
+  assert.deepEqual(posts.sortable_fields, [
+    { field: "date", default_sort: "desc" }, "title", "description", "commit_author", "commit_date",
+  ]);
+});
+
 test("attachment media folders are rooted under assets instead of editorial collections", () => {
   const config = fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8");
   assert.match(config, /^media_folder: "src\/assets\/images"/m);

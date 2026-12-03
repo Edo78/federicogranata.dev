@@ -32,6 +32,12 @@ collections:
     folder: "src/content/posts"
     create: true
     slug: "{% raw %}{{slug}}{% endraw %}"
+    sortable_fields:
+      - { field: "date", default_sort: "desc" }
+      - title
+      - description
+      - commit_author
+      - commit_date
     fields:
       # ── Identity ──────────────────────────────────────────────
       - { label: "Titolo", name: "title", widget: "string" }
