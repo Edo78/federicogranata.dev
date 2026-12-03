@@ -123,7 +123,7 @@ test("preview contexts are noindex while production public pages remain indexabl
       const meta = site.html(file).match(/<meta name="robots" content="([^"]+)"/);
       assert.equal(Boolean(meta?.[1].includes("noindex")), preview, `${context}: ${file}`);
     }
-    assert.equal(/X-Robots-Tag:\s*noindex/.test(site.html("_headers")), preview);
+    assert.equal(/^\/\*\s*\n\s*X-Robots-Tag:\s*noindex/m.test(site.html("_headers")), preview);
     const robots = site.html("robots.txt");
     assert.doesNotMatch(robots, /Disallow:\s*\//, "crawlers must be able to read noindex");
     assert.equal(robots.includes("Sitemap:"), !preview);

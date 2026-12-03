@@ -2,6 +2,12 @@
 permalink: /_headers
 eleventyExcludeFromCollections: true
 ---
+/feed.xml
+  X-Robots-Tag: noindex
+{% for category in settings.categories %}
+/{{ category.slug }}/feed.xml
+  X-Robots-Tag: noindex
+{% endfor %}
 {% if not env.INDEXING_ALLOWED %}
 /*
   X-Robots-Tag: noindex
