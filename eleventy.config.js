@@ -322,7 +322,8 @@ module.exports = function (eleventyConfig) {
     const configuredWidths = {
       thumbnail: settings.site.images.thumbnail.width,
       header: settings.site.images.header.width,
-      content: settings.site.images.content.width
+      content: settings.site.images.content.width,
+      feature: settings.site.images.feature?.width || settings.site.images.header.width
     };
     const maxWidth = configuredWidths[preset] || configuredWidths.content;
     const widths = [Math.max(200, Math.round(maxWidth / 2)), maxWidth];
@@ -330,6 +331,10 @@ module.exports = function (eleventyConfig) {
       thumbnail: "(min-width: 768px) 240px, calc(100vw - 2rem)",
       header: "(min-width: 768px) 720px, calc(100vw - 3rem)",
       content: "(min-width: 768px) 720px, calc(100vw - 3rem)",
+      // Feature card sits in a 0.85fr column of a ~928px panel on >=1024px,
+      // and stacks to full panel width below that. 480px covers 1x displays
+      // and the generated 960px variant doubles it for retina screens.
+      feature: "(min-width: 1024px) 480px, (min-width: 640px) calc(100vw - 6rem), calc(100vw - 3rem)",
     };
     const imgAttributes = {
       alt: alt || "",
