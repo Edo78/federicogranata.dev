@@ -40,6 +40,9 @@
       },
       "content": {
         "width": 800
+      },
+      "feature": {
+        "width": 960
       }
     },
     "language": "it",

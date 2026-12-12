@@ -122,6 +122,35 @@ test("responsive and structured-data images resolve to published files", () => {
   }
 });
 
+test("featured covers match their 4:3 slot without cropping full-size article covers", async () => {
+  const sharp = require("sharp");
+  const home = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
+  const feature = home.match(/<div class="feature-media">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(feature, "the featured cover must be present");
+  assert.match(feature, /calc\(100vw - 84px\)/);
+  const width = Number(feature.match(/\bwidth="(\d+)"/)[1]);
+  const height = Number(feature.match(/\bheight="(\d+)"/)[1]);
+  assert.ok(Math.abs(height - width * 3 / 4) <= 1, "intrinsic dimensions must match the displayed crop");
+  const source = feature.match(/\bsrc="([^"]+)"/)[1];
+  const metadata = await sharp(path.join(OUTPUT_DIR, source)).metadata();
+  assert.ok(Math.abs(metadata.height - metadata.width * 3 / 4) <= 1);
+  assert.ok(metadata.width <= width, "the fallback belongs to the advertised responsive family");
+
+  const article = fs.readFileSync(path.join(OUTPUT_DIR, "narrativa/tra-le-stelle/index.html"), "utf8");
+  const cover = article.match(/<div class="post-cover[^\"]*">([\s\S]*?)<\/div>/)[1];
+  assert.notEqual(cover.match(/\bsrc="([^"]+)"/)[1], source);
+  assert.ok(Number(cover.match(/\bheight="(\d+)"/)[1]) > Number(cover.match(/\bwidth="(\d+)"/)[1]),
+    "the article's portrait cover must retain its original aspect ratio");
+});
+
+test("local fonts preload the faces actually used above the fold", () => {
+  const html = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
+  const preloads = [...html.matchAll(/<link rel="preload"[^>]+as="font"[^>]+href="([^"]+)"[^>]*>/g)].map(match => match[1]);
+  assert.deepEqual(preloads, ["/fonts/newsreader-600.woff2", "/fonts/ibm-plex-sans-regular.woff2"]);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com|data-font-stylesheet/);
+  for (const font of preloads) assert.ok(fs.existsSync(path.join(OUTPUT_DIR, font)));
+});
+
 test("production admin output contains no inline scripts or local backend", () => {
   const adminHtml = fs.readFileSync(path.join(OUTPUT_DIR, "admin", "index.html"), "utf8");
   const adminConfig = fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8");

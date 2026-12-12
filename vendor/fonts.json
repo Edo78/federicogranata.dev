@@ -1,0 +1,24 @@
+{
+  "provider": "Google Fonts via google-webfonts-helper",
+  "subset": "latin",
+  "format": "woff2",
+  "license": "SIL Open Font License 1.1",
+  "licenseRevision": "97b86ff6f36da243cc5de16185f9e82eebec2970",
+  "archives": {
+    "ibm-plex-mono-v23": "https://gwfh.mranftl.com/api/fonts/ibm-plex-mono?download=zip&subsets=latin&formats=woff2&variants=regular,500,600",
+    "ibm-plex-sans-v23": "https://gwfh.mranftl.com/api/fonts/ibm-plex-sans?download=zip&subsets=latin&formats=woff2&variants=regular,500,600,700",
+    "newsreader-v26": "https://gwfh.mranftl.com/api/fonts/newsreader?download=zip&subsets=latin&formats=woff2&variants=regular,600,700"
+  },
+  "sha256": {
+    "ibm-plex-mono-500.woff2": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+    "ibm-plex-mono-600.woff2": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1",
+    "ibm-plex-mono-regular.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+    "ibm-plex-sans-500.woff2": "0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203",
+    "ibm-plex-sans-600.woff2": "8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f",
+    "ibm-plex-sans-700.woff2": "42e7b0c143c19df9d99fd896e76b48f846edf0902d200bc29796b34d12c33aa7",
+    "ibm-plex-sans-regular.woff2": "3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e",
+    "newsreader-600.woff2": "05c91a26d19a61eafe7ce8e0b77eff3fd279ce994dc89f432f4cd06784935e84",
+    "newsreader-700.woff2": "8b5c3b65cbda1d79ed371d23df3ef1fe194e590558965cf9942042441480ec61",
+    "newsreader-regular.woff2": "e66067814f1c672d33a457e4f4d102c818b481420e2234cf685ebdbf2f443904"
+  }
+}

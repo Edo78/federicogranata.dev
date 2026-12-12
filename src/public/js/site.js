@@ -1,6 +1,3 @@
-const fontStylesheet = document.querySelector("[data-font-stylesheet]");
-if (fontStylesheet) fontStylesheet.setAttribute("rel", "stylesheet");
-
 const mobileNav = document.querySelector("[data-mobile-nav]");
 const menuToggle = mobileNav?.querySelector("summary");
 
