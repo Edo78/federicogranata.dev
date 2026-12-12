@@ -326,9 +326,16 @@ module.exports = function (eleventyConfig) {
       feature: settings.site.images.feature?.width || settings.site.images.header.width
     };
     const maxWidth = configuredWidths[preset] || configuredWidths.content;
-    const widths = preset === "feature"
+    let widths = preset === "feature"
       ? [...new Set([1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map(ratio => Math.max(1, Math.round(maxWidth * ratio))))]
       : [Math.max(200, Math.round(maxWidth / 2)), maxWidth];
+    if (preset === "feature") {
+      const source = (await eleventyImage(imageSource, {
+        widths: ["auto"], formats: ["jpeg"], statsOnly: true,
+      })).jpeg[0];
+      const cropWidth = Math.max(1, Math.min(maxWidth, source.width, Math.floor(source.height * 4 / 3)));
+      widths = [...new Set([...widths.filter(width => width <= cropWidth), cropWidth])];
+    }
     const sizes = {
       thumbnail: "(min-width: 768px) 240px, calc(100vw - 2rem)",
       header: "(min-width: 768px) 720px, calc(100vw - 3rem)",
@@ -345,12 +352,12 @@ module.exports = function (eleventyConfig) {
     };
     if (priority) imgAttributes.fetchpriority = "high";
 
-    return eleventyImage(imageSource, {
+    const result = await eleventyImage(imageSource, {
       widths,
       formats: ["avif", "webp", "jpeg"],
       outputDir: "./_site/img/",
       urlPath: "/img/",
-      returnType: "html",
+      returnType: preset === "feature" ? "object" : "html",
       ...(preset === "feature" ? {
         // Match the existing centered CSS crop, rather than downloading pixels
         // discarded by object-fit: cover. Keep these outputs separate from headers.
@@ -367,6 +374,14 @@ module.exports = function (eleventyConfig) {
         imgAttributes
       }
     });
+    if (preset !== "feature") return result;
+
+    // eleventy-img v7 can reconstruct source-ratio heights on a disk-cache hit
+    // without re-running transform. Our capped outputs always have this crop.
+    const cropped = Object.fromEntries(Object.entries(result).map(([format, images]) => [
+      format, images.map(image => ({ ...image, height: Math.round(image.width * 3 / 4) })),
+    ]));
+    return eleventyImage.generateHTML(cropped, imgAttributes);
   };
 
   eleventyConfig.addShortcode("image", renderImage);

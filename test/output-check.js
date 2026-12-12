@@ -128,7 +128,6 @@ test("featured covers match their 4:3 slot without cropping full-size article co
   const feature = home.match(/<div class="feature-media">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(feature, "the featured cover must be present");
   assert.match(feature, /calc\(100vw - 84px\)/);
-  assert.match(feature, /640w/);
   const width = Number(feature.match(/\bwidth="(\d+)"/)[1]);
   const height = Number(feature.match(/\bheight="(\d+)"/)[1]);
   assert.ok(Math.abs(height - width * 3 / 4) <= 1, "intrinsic dimensions must match the displayed crop");
