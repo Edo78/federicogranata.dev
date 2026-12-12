@@ -326,15 +326,16 @@ module.exports = function (eleventyConfig) {
       feature: settings.site.images.feature?.width || settings.site.images.header.width
     };
     const maxWidth = configuredWidths[preset] || configuredWidths.content;
-    const widths = [Math.max(200, Math.round(maxWidth / 2)), maxWidth];
+    const widths = preset === "feature"
+      ? [...new Set([1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map(ratio => Math.max(1, Math.round(maxWidth * ratio))))]
+      : [Math.max(200, Math.round(maxWidth / 2)), maxWidth];
     const sizes = {
       thumbnail: "(min-width: 768px) 240px, calc(100vw - 2rem)",
       header: "(min-width: 768px) 720px, calc(100vw - 3rem)",
       content: "(min-width: 768px) 720px, calc(100vw - 3rem)",
-      // Feature card sits in a 0.85fr column of a ~928px panel on >=1024px,
-      // and stacks to full panel width below that. 480px covers 1x displays
-      // and the generated 960px variant doubles it for retina screens.
-      feature: "(min-width: 1024px) 480px, (min-width: 640px) calc(100vw - 6rem), calc(100vw - 3rem)",
+      // main: max 1152px with 32px padding; panel: 48/64px padding + 2px border;
+      // media: 2px border. At >=1024px the media column gets 42.5% after a 24px gap.
+      feature: "(min-width: 1152px) 435.75px, (min-width: 1024px) calc(42.5vw - 53.85px), (min-width: 640px) calc(100vw - 100px), calc(100vw - 84px)",
     };
     const imgAttributes = {
       alt: alt || "",
@@ -350,6 +351,18 @@ module.exports = function (eleventyConfig) {
       outputDir: "./_site/img/",
       urlPath: "/img/",
       returnType: "html",
+      ...(preset === "feature" ? {
+        // Match the existing centered CSS crop, rather than downloading pixels
+        // discarded by object-fit: cover. Keep these outputs separate from headers.
+        manualCacheKey: "feature-cover-4x3-v1",
+        transform: (image, { width }) => image.resize({
+          width,
+          height: Math.round(width * 3 / 4),
+          fit: "cover",
+          position: "centre",
+          withoutEnlargement: true,
+        }),
+      } : {}),
       htmlOptions: {
         imgAttributes
       }
