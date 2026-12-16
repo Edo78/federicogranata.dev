@@ -1,5 +1,5 @@
 [build]
-  command = "npm run check"
+  command = "pnpm run check"
   publish = "_site"
 
 [build.environment]
