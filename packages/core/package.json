@@ -1,0 +1,7 @@
+{
+  "name": "@federicogranata/core",
+  "version": "0.0.0",
+  "description": "Shared Eleventy infrastructure (stub — populated in Phase 2)",
+  "type": "commonjs",
+  "private": true
+}
