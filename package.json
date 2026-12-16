@@ -31,11 +31,13 @@
     "decap-server": "^3.11.5",
     "tailwindcss": "^4.3.3"
   },
-  "overrides": {
-    "brace-expansion": "1.1.21",
-    "js-yaml": "4.3.2",
-    "picomatch": "2.3.2",
-    "postcss-selector-parser": "7.1.6",
-    "ws": "8.22.0"
+  "pnpm": {
+    "overrides": {
+      "brace-expansion": "1.1.21",
+      "js-yaml": "4.3.2",
+      "picomatch": "2.3.2",
+      "postcss-selector-parser": "7.1.6",
+      "ws": "8.22.0"
+    }
   }
 }
