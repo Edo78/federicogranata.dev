@@ -26,7 +26,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: ppnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - name: Collect stale posts
         id: collect
         run: |
