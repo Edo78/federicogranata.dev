@@ -10,7 +10,10 @@ module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
     resolveSchema(format || '', category || ''));
 
   // Virtual template paths are relative to Eleventy's input directory.
-  const baseLayout = path.join(__dirname, 'layouts/base.njk');
-  eleventyConfig.addTemplate('_includes/layouts/base.njk', fs.readFileSync(baseLayout, 'utf8'));
-  eleventyConfig.addWatchTarget(baseLayout, { resetConfig: true });
+  for (const name of ['base', 'post', 'page']) {
+    const template = `layouts/${name}.njk`;
+    const sourcePath = path.join(__dirname, template);
+    eleventyConfig.addTemplate(`_includes/${template}`, fs.readFileSync(sourcePath, 'utf8'));
+    eleventyConfig.addWatchTarget(sourcePath, { resetConfig: true });
+  }
 };
