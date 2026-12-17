@@ -1,8 +1,6 @@
 const path = require("node:path");
 const fs = require("node:fs");
 const corePlugin = require("@federicogranata/core");
-const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
-const pluginRss = require("@11ty/eleventy-plugin-rss").default;
 const createImageRenderer = require("@federicogranata/core/helpers/image");
 const { buildPerson } = require("./src/_data/helpers/schema.js");
 const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpers/validate.js");
@@ -58,10 +56,6 @@ module.exports = function (eleventyConfig) {
   function getScheduledPosts(collectionApi) {
     return scheduledPosts(collectionApi.getFilteredByTag("post"), { now: publicationTime });
   }
-
-  // --- Plugins ---
-  eleventyConfig.addPlugin(syntaxHighlight);
-  eleventyConfig.addPlugin(pluginRss);
 
   // --- Passthrough Copy ---
   eleventyConfig.addPassthroughCopy({ "src/public": "/" });

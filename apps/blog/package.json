@@ -14,11 +14,7 @@
     "check": "pnpm test && node --test test/output-check.js"
   },
   "dependencies": {
-    "@federicogranata/core": "workspace:*",
-    "@11ty/eleventy-img": "^7.0.0",
-    "@11ty/eleventy-plugin-rss": "^3.1.0",
-    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
-    "luxon": "^3.7.2"
+    "@federicogranata/core": "workspace:*"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.6",

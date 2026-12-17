@@ -3,10 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DateTime } = require('luxon');
+const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight');
+const pluginRss = require('@11ty/eleventy-plugin-rss').default;
 const createSchema = require('./helpers/schema');
 const createImageRenderer = require('./helpers/image');
 
 module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
+  eleventyConfig.addPlugin(syntaxHighlight);
+  eleventyConfig.addPlugin(pluginRss);
+
   const { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema, buildProfilePageSchema } = createSchema(settings);
   eleventyConfig.addFilter('resolveSchema', (format, category) =>
     resolveSchema(format || '', category || ''));
