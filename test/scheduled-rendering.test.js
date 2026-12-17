@@ -6,6 +6,19 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const ROOT = path.join(__dirname, "..");
+
+// Resolve the actual Eleventy JS entry point instead of the pnpm shell shim.
+// pnpm creates bash shims in node_modules/.bin/; Node cannot execute those with --require.
+function resolveEleventyBin() {
+  const eleventy = require.resolve("@11ty/eleventy");
+  let dir = path.dirname(eleventy);
+  while (!fs.existsSync(path.join(dir, "package.json"))) dir = path.dirname(dir);
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+  const b = typeof pkg.bin === "string" ? pkg.bin : pkg.bin.eleventy;
+  return path.resolve(dir, b);
+}
+const ELEVENTY_BIN = resolveEleventyBin();
+
 const BEFORE = "2026-12-01T10:00:00.000Z";
 const DUE = "2026-12-01T10:01:00.000Z";
 
@@ -60,7 +73,7 @@ Private article content for ${slug}.
     build(now = BEFORE, context = "production", { environment = "production", clean = true, viaNpm = false } = {}) {
       if (clean) fs.rmSync(output, { recursive: true, force: true });
       const command = viaNpm ? "npm" : process.execPath;
-      const args = viaNpm ? ["run", "build"] : ["--require", path.join(workspace, "clock.cjs"), path.join(ROOT, "node_modules/.bin/eleventy")];
+      const args = viaNpm ? ["run", "build"] : ["--require", path.join(workspace, "clock.cjs"), ELEVENTY_BIN];
       execFileSync(command, args, {
         cwd: workspace, stdio: "pipe",
         env: { ...process.env, FIXTURE_NOW: now, CONTEXT: context, ELEVENTY_ENV: environment,
