@@ -8,7 +8,7 @@
     "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && ELEVENTY_ENV=production tailwindcss -i tailwind.css -o _site/css/style.css --minify && ELEVENTY_ENV=production eleventy",
     "build:css": "tailwindcss -i tailwind.css -o _site/css/style.css --minify",
     "test": "node --test test/*.test.js",
-    "check": "npm test && npm run build && node --test test/output-check.js"
+    "check": "pnpm test && pnpm run build && node --test test/output-check.js"
   },
   "engines": {
     "node": ">=20"
@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "packageManager": "pnpm@11.1.3",
   "dependencies": {
     "@11ty/eleventy": "^3.1.6",
     "@11ty/eleventy-img": "^7.0.0",
@@ -29,13 +30,8 @@
     "@tailwindcss/typography": "^0.5.20",
     "concurrently": "^9.2.5",
     "decap-server": "^3.11.5",
-    "tailwindcss": "^4.3.3"
-  },
-  "overrides": {
-    "brace-expansion": "1.1.21",
     "js-yaml": "4.3.2",
-    "picomatch": "2.3.2",
-    "postcss-selector-parser": "7.1.6",
-    "ws": "8.22.0"
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.3"
   }
 }

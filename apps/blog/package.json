@@ -1,0 +1,7 @@
+{
+  "name": "@federicogranata/blog",
+  "version": "0.0.0",
+  "description": "Blog app stub (populated in Phase 2)",
+  "type": "commonjs",
+  "private": true
+}

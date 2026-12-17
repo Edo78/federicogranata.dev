@@ -2,7 +2,7 @@
 
 ## Checklist
 
-- [ ] `npm run check` passes locally (test + build)
+- [ ] `pnpm run check` passes locally (test + build)
 - [ ] Deploy Preview opened and inspected
 - [ ] CMS login verified on the Deploy Preview (if CMS config touched)
 - [ ] Any test content/media created during collaudo removed before merge
