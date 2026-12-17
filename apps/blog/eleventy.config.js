@@ -1,6 +1,7 @@
 const { DateTime } = require("luxon");
 const path = require("node:path");
 const fs = require("node:fs");
+const corePlugin = require("@federicogranata/core");
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const pluginRss = require("@11ty/eleventy-plugin-rss").default;
 const eleventyImage = require("@11ty/eleventy-img").default;
@@ -48,6 +49,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData("publicationTime", () => publicationTime);
   // Read a fresh snapshot on each configuration reset, including CMS saves.
   const settings = JSON.parse(fs.readFileSync(path.join(__dirname, "src/_data/settings.json"), "utf8"));
+  eleventyConfig.addPlugin(corePlugin, { settings });
   const { categorySlugs, categoryTopics, formatValues } = validateSettings(settings);
 
   function getVisiblePosts(collectionApi) {
@@ -158,11 +160,6 @@ module.exports = function (eleventyConfig) {
       .sort((a, b) => b.score - a.score || b.post.date - a.post.date)
       .slice(0, count)
       .map(item => item.post);
-  });
-
-  // Content format selects structured data; topics remain purely editorial.
-  eleventyConfig.addFilter("resolveSchema", (format, category) => {
-    return resolveSchema(format || "", category || "", settings);
   });
 
   // safeUrl: only allow relative paths and http/https URLs to prevent javascript: injection

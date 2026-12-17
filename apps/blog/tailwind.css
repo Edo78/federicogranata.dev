@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @source "./src/**/*.{html,njk,md,js}";
+@source "../../packages/core/layouts";
 
 /* Self-hosted fonts (latin subset). Served from /fonts/ on the same origin,
    so no third-party connection is required and the strict CSP can drop
