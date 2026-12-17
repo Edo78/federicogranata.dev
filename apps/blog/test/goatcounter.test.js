@@ -35,7 +35,7 @@ test("GoatCounter script matches its declared SHA-384 hash", () => {
 
 test("GoatCounter CSP permissions are restricted to the counting endpoint", () => {
   const config = fs.readFileSync(
-    path.join(__dirname, "../netlify.toml"),
+    path.join(__dirname, "../../../netlify.toml"),
     "utf8"
   );
 

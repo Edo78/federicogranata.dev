@@ -1,9 +1,14 @@
 [build]
+  base = "apps/blog"
   command = "pnpm run check"
   publish = "_site"
 
 [build.environment]
   NODE_VERSION = "22"
+  # The workspace lockfile is above the build base. Select pnpm even on
+  # build images whose fallback detection only looks in the base directory.
+  NETLIFY_USE_PNPM = "true"
+  PNPM_VERSION = "11.1.3"
 
 [functions]
   directory = "netlify/functions"

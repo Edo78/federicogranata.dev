@@ -30,7 +30,7 @@ jobs:
       - name: Collect stale posts
         id: collect
         run: |
-          body=$(node scripts/editorial-review.js 2>/tmp/stats.json)
+          body=$(node apps/blog/scripts/editorial-review.js 2>/tmp/stats.json)
           count=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/stats.json','utf8')).count)")
           {
             echo "count=$count"
@@ -51,4 +51,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BODY: ${{ steps.collect.outputs.body }}
           COUNT: ${{ steps.collect.outputs.count }}
-        run: node scripts/sync-editorial-issue.js
+        run: node apps/blog/scripts/sync-editorial-issue.js

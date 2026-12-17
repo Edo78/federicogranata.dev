@@ -6,7 +6,8 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const yaml = require("js-yaml");
 
-const workflow = yaml.load(fs.readFileSync(path.join(__dirname, "../.github/workflows/publish-scheduled.yml"), "utf8"));
+const REPO_ROOT = path.resolve(__dirname, "../../..");
+const workflow = yaml.load(fs.readFileSync(path.join(REPO_ROOT, ".github/workflows/publish-scheduled.yml"), "utf8"));
 const step = workflow.jobs["trigger-when-due"].steps.find(item => item.id === "check");
 const NOW = "2026-12-01T10:00:00.000Z";
 
@@ -29,7 +30,7 @@ global.fetch = async (input, options = {}) => {
 };
 `);
   const result = spawnSync("bash", ["-e", "-c", step.run], {
-    encoding: "utf8", timeout: 10000, cwd: path.join(__dirname, ".."),
+    encoding: "utf8", timeout: 10000, cwd: REPO_ROOT,
     env: { ...process.env, NODE_OPTIONS: `--require ${preload}`, REQUEST_LOG: requests,
       SCHEDULED_BUILD_HOOK: hook, SITE_URL: "https://blog.example", SCENARIO: scenario,
       MANIFEST: manifest || JSON.stringify({ generatedAt: "2026-12-01T09:00:00.000Z", scheduled: timestamps.map(at => ({ at })) }),

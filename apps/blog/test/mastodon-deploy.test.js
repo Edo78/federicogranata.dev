@@ -108,7 +108,7 @@ test("a scheduled release is announced once and registry deploys or repeated eve
       announcements++;
       data = { id: "99", url: "https://social.example/@bot/99", visibility: "public", account,
         created_at: "2026-12-01T22:15:00Z" };
-    } else if (url.includes("api.github.com") && url.includes("/contents/src/_data/mastodon.json")) {
+    } else if (url.includes("api.github.com") && url.includes("/contents/apps/blog/src/_data/mastodon.json")) {
       if (options.method === "PUT") {
         const update = JSON.parse(options.body);
         assert.equal(update.sha, String(version).padStart(40, "0"));

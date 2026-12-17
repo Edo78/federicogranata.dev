@@ -24,7 +24,7 @@ date: 2027-01-13T08:00:00+01:00
 Save and commit as usual. Netlify will build immediately, but **the article
 will not appear on the public site** until its date has passed.
 Deploy Previews and branch deploys show approved future articles too, so you
-can inspect them ahead of time. The local development server (`npm run dev`)
+can inspect them ahead of time. The local development server (`pnpm run dev`)
 also shows unapproved drafts. `published: false` never schedules an article.
 
 One build-time clock snapshot controls page output, archives, feeds, the
@@ -32,7 +32,7 @@ Mastodon manifest and the schedule. Future pages are not emitted at their
 direct URLs in production. Crossing a deadline while rendering does not remove
 a timestamp until a build actually makes the article visible.
 
-`npm run build` removes the generated `_site` directory before creating CSS and
+`pnpm run build` removes the generated `apps/blog/_site` directory before creating CSS and
 HTML. This prevents pages emitted by an earlier preview or development build
 from remaining reachable in production when their permalink is now disabled.
 

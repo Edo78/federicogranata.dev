@@ -14,11 +14,10 @@ overrides:
 
 importers:
 
-  .:
+  .: {}
+
+  apps/blog:
     dependencies:
-      '@11ty/eleventy':
-        specifier: 3.1.6
-        version: 3.1.6
       '@11ty/eleventy-img':
         specifier: ^7.0.0
         version: 7.1.1
@@ -28,10 +27,16 @@ importers:
       '@11ty/eleventy-plugin-syntaxhighlight':
         specifier: ^5.0.2
         version: 5.0.2
+      '@federicogranata/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
     devDependencies:
+      '@11ty/eleventy':
+        specifier: 3.1.6
+        version: 3.1.6
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.5
@@ -53,8 +58,6 @@ importers:
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
-
-  apps/blog: {}
 
   apps/personal: {}
 

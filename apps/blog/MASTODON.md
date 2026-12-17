@@ -15,7 +15,7 @@ Mastodon: attende che HTML, copertine e manifest siano online.
 
 Il workflow legge il manifest **dal dominio pubblico di produzione**, verifica
 che la sua revisione appartenga alla cronologia di `main`, poi confronta gli
-articoli con `src/_data/mastodon.json` su `main`. Le esecuzioni manuali e il cron
+articoli con `apps/blog/src/_data/mastodon.json` su `main`. Le esecuzioni manuali e il cron
 GitHub esistente restano disponibili come recupero secondario. Il cron non è
 usato come orologio principale e i suoi tempi non sono garantiti.
 
@@ -202,7 +202,7 @@ si ferma se l'account configurato non coincide con quello del registro.
 
 ## Verifiche
 
-`npm run check` esegue test di baseline, idempotenza, interruzioni, riconciliazione,
+`pnpm run check` esegue test di baseline, idempotenza, interruzioni, riconciliazione,
 filtri di pubblicazione, validazione del manifest e proxy commenti, oltre ai
 controlli esistenti di build/output. I test usano API simulate e non pubblicano
 post. I test del collegamento Netlify simulano un rilascio programmato, il deploy

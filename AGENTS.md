@@ -4,11 +4,11 @@
 
 The following files are vendored third-party assets:
 
-- `src/public/js/goatcounter.js`
-- `src/public/js/goatcounter.LICENSE.txt`
+- `apps/blog/src/public/js/goatcounter.js`
+- `apps/blog/src/public/js/goatcounter.LICENSE.txt`
 
 Their version, upstream URL and integrity checksum are
-recorded in `vendor/goatcounter.json`.
+recorded in `apps/blog/vendor/goatcounter.json`.
 
 ### Maintenance rules
 

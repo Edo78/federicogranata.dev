@@ -81,7 +81,7 @@ function main() {
     for (const item of flagged) {
       const where = item.category ? ` (${item.category})` : "";
       lines.push(`- [ ] **${item.title}**${where} — ${item.reasons.join("; ")}  `);
-      lines.push(`  \`src/content/posts/${item.file}\``);
+      lines.push(`  \`apps/blog/src/content/posts/${item.file}\``);
     }
   }
   process.stdout.write(lines.join("\n") + "\n");

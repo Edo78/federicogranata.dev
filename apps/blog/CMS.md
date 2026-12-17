@@ -82,8 +82,8 @@ URL pubblico `/img/...`.
 
 In **Allegati** aggiungere un elemento per ciascun file, ad esempio PDF ed EPUB
 dello stesso racconto. L'etichetta è facoltativa; se manca viene usato il nome del
-file. I file sono salvati in `src/assets/files` e pubblicati sotto `/files/`.
-Il campo File usa il percorso `/src/assets/files` dalla radice del repository:
+file. I file sono salvati in `apps/blog/src/assets/files` e pubblicati sotto `/files/`.
+Il campo File usa il percorso `/apps/blog/src/assets/files` dalla radice del repository:
 un percorso relativo verrebbe interpretato rispetto alla cartella dei post,
 facendo comparire anche i file editoriali nella libreria degli allegati.
 Il vecchio campo singolo `attachment` resta leggibile e viene preservato quando
@@ -113,7 +113,7 @@ mostrati anche nella pagina personale. L'account bot del blog è un collegamento
 di verifica separato e non viene aggiunto all'identità `Person` dell'autore.
 
 La **Fotografia dell'autore** usa la libreria immagini esistente: il file viene
-salvato in `src/assets/images`, il campo contiene il suo URL `/img/...`. Si può
+salvato in `apps/blog/src/assets/images`, il campo contiene il suo URL `/img/...`. Si può
 caricare una sola immagine locale; non servono campi separati per HTML e JSON-LD.
 Il ritratto appare nella pagina personale e `Person.image` contiene l'URL
 canonico assoluto dello stesso file. Lasciando il campo vuoto non vengono
@@ -145,7 +145,7 @@ ai crawler di leggere `noindex` e pubblicizza la sitemap soltanto in produzione.
 
 I test costruiscono siti isolati per verificare HTML e JSON-LD con e senza
 ritratto, impostazioni autore storiche, URL canonici, valori con caratteri
-speciali e sequenze di chiusura degli script. `npm run check` controlla inoltre
+speciali e sequenze di chiusura degli script. `pnpm run check` controlla inoltre
 che tutti gli articoli pubblicati condividano l'identità della pagina personale.
 
 Riferimenti: [ProfilePage](https://developers.google.com/search/docs/appearance/structured-data/profile-page),

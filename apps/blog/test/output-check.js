@@ -189,11 +189,11 @@ test("CMS defaults to descending publication date while retaining alternative so
 
 test("attachment media folders are rooted under assets instead of editorial collections", () => {
   const config = fs.readFileSync(path.join(OUTPUT_DIR, "admin", "config.yml"), "utf8");
-  assert.match(config, /^media_folder: "src\/assets\/images"/m);
-  assert.match(config, /widget: "file"\s+media_folder: "\/src\/assets\/files"\s+public_folder: "\/files"/);
+  assert.match(config, /^media_folder: "apps\/blog\/src\/assets\/images"/m);
+  assert.match(config, /widget: "file"\s+media_folder: "\/apps\/blog\/src\/assets\/files"\s+public_folder: "\/files"/);
   const fieldFolders = [...config.matchAll(/^[ \t]+media_folder: "([^"]+)"/gm)].map(match => match[1]);
   assert.ok(fieldFolders.length > 0);
-  assert.ok(fieldFolders.every(folder => folder.startsWith("/src/assets/")));
+  assert.ok(fieldFolders.every(folder => folder.startsWith("/apps/blog/src/assets/")));
 });
 
 test("public pages have one h1 and the favicon is emitted", () => {
@@ -273,7 +273,7 @@ test("build script applies production mode to CSS and Eleventy", () => {
 });
 
 test("admin CSP is scoped after the strict public policy", () => {
-  const netlifyConfig = fs.readFileSync(path.join(__dirname, "..", "netlify.toml"), "utf8");
+  const netlifyConfig = fs.readFileSync(path.join(__dirname, "../../../netlify.toml"), "utf8");
   const publicRule = netlifyConfig.indexOf('for = "/*"');
   const adminRule = netlifyConfig.indexOf('for = "/admin/*"');
   assert.ok(publicRule >= 0 && adminRule > publicRule);
@@ -285,7 +285,7 @@ test("admin CSP is scoped after the strict public policy", () => {
 });
 
 test("editor CSP permits media reads before upload without relaxing public pages", () => {
-  const config = fs.readFileSync(path.join(__dirname, "..", "netlify.toml"), "utf8");
+  const config = fs.readFileSync(path.join(__dirname, "../../../netlify.toml"), "utf8");
   const publicRule = config.indexOf('for = "/*"');
   const adminRule = config.indexOf('for = "/admin/*"');
   const publicPolicy = config.slice(publicRule, adminRule).match(/Content-Security-Policy = "([^"]+)"/)[1];

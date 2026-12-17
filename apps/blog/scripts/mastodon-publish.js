@@ -4,7 +4,7 @@ const { validateManifest, createMastodonClient, syncPublications } = require("./
 const { instanceOrigin, registryHash } = require("../src/_data/helpers/mastodon");
 const { site } = require("../src/_data/settings.json");
 
-const REGISTRY_PATH = "src/_data/mastodon.json";
+const REGISTRY_PATH = "apps/blog/src/_data/mastodon.json";
 
 async function main({ env = process.env, request = fetch, siteUrl = site.url,
   isAncestor = revision => execFileSync("git", ["merge-base", "--is-ancestor", revision, "origin/main"]),

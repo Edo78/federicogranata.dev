@@ -9,7 +9,7 @@ const env = {
 };
 
 async function setup({ timestamps = [], scenario = "ok", manifest, clock = () => NOW } = {}) {
-  const { createScheduler } = await import("../workers/scheduled-publication/index.mjs");
+  const { createScheduler } = await import("../../../workers/scheduled-publication/index.mjs");
   const calls = [];
   const logs = [];
   const scheduler = createScheduler({
@@ -119,7 +119,7 @@ test("malformed manifests and invalid configuration cannot trigger builds", asyn
 });
 
 test("the Worker configuration enables a 15-minute cron with logs and no public HTTP endpoint", async () => {
-  const config = JSON.parse(fs.readFileSync(path.join(__dirname, "../workers/scheduled-publication/wrangler.jsonc"), "utf8"));
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../workers/scheduled-publication/wrangler.jsonc"), "utf8"));
   assert.deepEqual(config.triggers.crons, ["*/15 * * * *"]);
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
@@ -127,7 +127,7 @@ test("the Worker configuration enables a 15-minute cron with logs and no public 
   assert.equal(config.observability.head_sampling_rate, 1);
   assert.equal(config.vars.SITE_URL, "https://blog.federicogranata.dev");
   assert.ok(!JSON.stringify(config).includes("SCHEDULED_BUILD_HOOK"));
-  const worker = await import("../workers/scheduled-publication/index.mjs");
+  const worker = await import("../../../workers/scheduled-publication/index.mjs");
   assert.equal(typeof worker.default.scheduled, "function");
   assert.equal(worker.default.fetch, undefined);
 });

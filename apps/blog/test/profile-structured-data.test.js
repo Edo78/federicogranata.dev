@@ -237,7 +237,7 @@ test("an optional uploaded portrait is shown and identifies the same image in Pe
     .find(field => field.name === "image");
   assert.equal(field.widget, "image");
   assert.equal(field.required, false);
-  assert.equal(field.media_folder, "/src/assets/images");
+  assert.equal(field.media_folder, "/apps/blog/src/assets/images");
   assert.equal(field.public_folder, "/img");
   assert.equal(field.media_library.allow_multiple, false);
   assert.equal(field.choose_url, false);

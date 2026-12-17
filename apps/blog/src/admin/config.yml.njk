@@ -23,13 +23,13 @@ backend:
 
 site_url: {{ (env.CMS_SITE_URL or settings.site.url) | yamlScalar | safe }}
 
-media_folder: "src/assets/images"
+media_folder: "apps/blog/src/assets/images"
 public_folder: "/img"
 
 collections:
   - name: "posts"
     label: "Posts"
-    folder: "src/content/posts"
+    folder: "apps/blog/src/content/posts"
     create: true
     slug: "{% raw %}{{slug}}{% endraw %}"
     sortable_fields:
@@ -88,7 +88,7 @@ collections:
           - label: "File"
             name: "file"
             widget: "file"
-            media_folder: "/src/assets/files"
+            media_folder: "/apps/blog/src/assets/files"
             public_folder: "/files"
             media_library: { allow_multiple: false, config: { multiple: false } }
       # Keep legacy single attachments when an older entry is edited.
@@ -99,7 +99,7 @@ collections:
 
   - name: "pages"
     label: "Pagine"
-    folder: "src/content/pages"
+    folder: "apps/blog/src/content/pages"
     create: true
     fields:
       - { label: "Titolo", name: "title", widget: "string" }
@@ -112,7 +112,7 @@ collections:
     files:
       - label: "Impostazioni Sito"
         name: "site-settings"
-        file: "src/_data/settings.json"
+        file: "apps/blog/src/_data/settings.json"
         fields:
           - label: "Sito"
             name: "site"
@@ -137,7 +137,7 @@ collections:
                     widget: "image"
                     required: false
                     hint: "Facoltativa. Viene mostrata in Chi sono e utilizzata nei dati strutturati della persona. Nessuna immagine predefinita."
-                    media_folder: "/src/assets/images"
+                    media_folder: "/apps/blog/src/assets/images"
                     public_folder: "/img"
                     choose_url: false
                     media_library: { allow_multiple: false, config: { multiple: false } }
