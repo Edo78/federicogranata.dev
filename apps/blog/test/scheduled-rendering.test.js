@@ -26,7 +26,7 @@ function fixture(t, { advanceAtManifest = false } = {}) {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "blog-schedule-test-"));
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
   fs.cpSync(path.join(ROOT, "src"), path.join(workspace, "src"), { recursive: true });
-  for (const file of ["eleventy.config.js", "package.json", ".eleventyignore"]) {
+  for (const file of ["eleventy.config.js", "eleventy-blog.js", "package.json", ".eleventyignore"]) {
     fs.copyFileSync(path.join(ROOT, file), path.join(workspace, file));
   }
   fs.copyFileSync(path.join(ROOT, "tailwind.css"), path.join(workspace, "tailwind.css"));

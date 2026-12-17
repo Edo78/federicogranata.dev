@@ -24,6 +24,7 @@ test("pinned posts are rendered in their archives", async (t) => {
 
   for (const file of [
     "eleventy.config.js",
+    "eleventy-blog.js",
     "package.json",
     ".eleventyignore",
   ]) {

@@ -11,7 +11,7 @@ test("articles publish multiple downloads and preserve legacy attachments", (t) 
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "blog-attachments-test-"));
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
   fs.cpSync(path.join(ROOT, "src"), path.join(workspace, "src"), { recursive: true });
-  for (const file of ["eleventy.config.js", "package.json", ".eleventyignore"]) {
+  for (const file of ["eleventy.config.js", "eleventy-blog.js", "package.json", ".eleventyignore"]) {
     fs.copyFileSync(path.join(ROOT, file), path.join(workspace, file));
   }
   fs.symlinkSync(path.join(ROOT, "node_modules"), path.join(workspace, "node_modules"), "dir");
