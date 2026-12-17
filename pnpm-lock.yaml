@@ -61,7 +61,29 @@ importers:
 
   apps/personal: {}
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@11ty/eleventy':
+        specifier: 3.1.6
+        version: 3.1.6
+      '@11ty/eleventy-img':
+        specifier: ^7.0.0
+        version: 7.1.1
+      '@11ty/eleventy-plugin-rss':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@11ty/eleventy-plugin-syntaxhighlight':
+        specifier: ^5.0.2
+        version: 5.0.2
+      js-yaml:
+        specifier: 4.3.2
+        version: 4.3.2
+      luxon:
+        specifier: ^3.7.2
+        version: 3.7.2
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6
 
 packages:
 

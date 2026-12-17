@@ -1,7 +1,17 @@
 {
   "name": "@federicogranata/core",
   "version": "0.0.0",
-  "description": "Shared Eleventy infrastructure (stub — populated in Phase 2)",
+  "description": "Shared Eleventy infrastructure",
   "type": "commonjs",
-  "private": true
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@11ty/eleventy": "3.1.6",
+    "@11ty/eleventy-img": "^7.0.0",
+    "@11ty/eleventy-plugin-rss": "^3.1.0",
+    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
+    "js-yaml": "4.3.2",
+    "luxon": "^3.7.2",
+    "sharp": "^0.35.6"
+  }
 }
