@@ -1,18 +1,15 @@
-const { DateTime } = require("luxon");
 const path = require("node:path");
 const fs = require("node:fs");
 const corePlugin = require("@federicogranata/core");
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const pluginRss = require("@11ty/eleventy-plugin-rss").default;
-const eleventyImage = require("@11ty/eleventy-img").default;
-const { resolveSchema, VALID_SCHEMAS, buildJsonLdSchema, buildProfilePageSchema, buildPerson } = require("./src/_data/helpers/schema.js");
+const createImageRenderer = require("@federicogranata/core/helpers/image");
+const { buildPerson } = require("./src/_data/helpers/schema.js");
 const { isSafeUrl, validateSettings, validatePost } = require("./src/_data/helpers/validate.js");
 const { topicSlug, topicUrl } = require("./src/_data/helpers/topics.js");
 const { attachmentLinks } = require("./src/_data/helpers/attachments.js");
 const { articleId, discussionFor, publicationManifest } = require("./src/_data/helpers/mastodon.js");
 const { visiblePosts, scheduledPosts, scheduleManifest, visibilityOptions } = require("./src/_data/helpers/schedule.js");
-
-let _md; // shared markdown-it reference — assigned via amendLibrary below
 
 // Utility: divide un array in chunk
 function chunkArray(arr, size) {
@@ -74,30 +71,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "/img" });
 
   // --- Filters ---
-  // Date filters handle both JS Date objects and ISO strings (e.g., `updated` field)
-  function toDateTime(dateObj) {
-    const dateTime = typeof dateObj === "string"
-      ? DateTime.fromISO(dateObj, { setZone: true })
-      : DateTime.fromJSDate(dateObj);
-    return dateTime.setZone(settings.site.timezone);
-  }
-
-  eleventyConfig.addFilter("readableDate", (dateObj) => {
-    return toDateTime(dateObj).setLocale("it").toFormat("dd LLLL yyyy");
-  });
-
-  eleventyConfig.addFilter("isoDate", (dateObj) => {
-    return toDateTime(dateObj).toISO();
-  });
-
-  eleventyConfig.addFilter("limit", (arr, count) => {
-    return arr.slice(0, count);
-  });
-
-  eleventyConfig.addFilter("excludePost", (arr, post) => {
-    return arr.filter(p => p.inputPath !== post.inputPath);
-  });
-
   eleventyConfig.addFilter("readingTime", (value) => {
     const minutes = estimateReadingMinutes(value);
     return `${minutes} min`;
@@ -167,11 +140,6 @@ module.exports = function (eleventyConfig) {
     return isSafeUrl(url) ? String(url) : "";
   });
 
-  eleventyConfig.addFilter("basename", (str) => {
-    if (!str) return "";
-    return String(str).replace(/\\/g, "/").split("/").filter(Boolean).pop() || str;
-  });
-
   eleventyConfig.addFilter("attachmentLinks", attachmentLinks);
   eleventyConfig.addFilter("personData", author => buildPerson(author, settings.site.url));
   eleventyConfig.addFilter("localImagePath", value => {
@@ -191,23 +159,11 @@ module.exports = function (eleventyConfig) {
   // JSON strings are valid YAML scalars and preserve characters such as &.
   eleventyConfig.addFilter("yamlScalar", (value) => JSON.stringify(String(value || "")));
 
-  eleventyConfig.addFilter("getCategoryData", (slug) => {
-    return settings.categories.find(c => c.slug === slug) || null;
-  });
-
   eleventyConfig.addFilter("topicUrl", (topic, category) => topicUrl(category, topic));
 
   eleventyConfig.addFilter("getCategoryTopics", (slug) => {
     return (settings.categories.find(category => category.slug === slug)?.tags || [])
       .map(topic => ({ name: topic.name, url: topicUrl(slug, topic.name) }));
-  });
-
-  eleventyConfig.addFilter("taxonomyJson", (categories) => {
-    const taxonomy = {};
-    (categories || []).forEach(cat => {
-      taxonomy[cat.slug] = (cat.tags || []).map(t => t.name);
-    });
-    return JSON.stringify(taxonomy);
   });
 
   // --- Collections ---
@@ -308,80 +264,7 @@ module.exports = function (eleventyConfig) {
     }));
   });
 
-  // --- Image Shortcode ---
-  const renderImage = async (src, alt, preset = "content", priority = false) => {
-    if (!src) return "";
-    const imageSource = src.startsWith("/img/")
-      ? path.join(process.cwd(), "src/assets/images", path.basename(src))
-      : src.startsWith("/src/")
-        ? path.join(process.cwd(), src.slice(1))
-        : src;
-    const configuredWidths = {
-      thumbnail: settings.site.images.thumbnail.width,
-      header: settings.site.images.header.width,
-      content: settings.site.images.content.width,
-      feature: settings.site.images.feature?.width || settings.site.images.header.width
-    };
-    const maxWidth = configuredWidths[preset] || configuredWidths.content;
-    let widths = preset === "feature"
-      ? [...new Set([1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map(ratio => Math.max(1, Math.round(maxWidth * ratio))))]
-      : [Math.max(200, Math.round(maxWidth / 2)), maxWidth];
-    if (preset === "feature") {
-      const source = (await eleventyImage(imageSource, {
-        widths: ["auto"], formats: ["jpeg"], statsOnly: true,
-      })).jpeg[0];
-      const cropWidth = Math.max(1, Math.min(maxWidth, source.width, Math.floor(source.height * 4 / 3)));
-      widths = [...new Set([...widths.filter(width => width <= cropWidth), cropWidth])];
-    }
-    const sizes = {
-      thumbnail: "(min-width: 768px) 240px, calc(100vw - 2rem)",
-      header: "(min-width: 768px) 720px, calc(100vw - 3rem)",
-      content: "(min-width: 768px) 720px, calc(100vw - 3rem)",
-      // main: max 1152px with 32px padding; panel: 48/64px padding + 2px border;
-      // media: 2px border. At >=1024px the media column gets 42.5% after a 24px gap.
-      feature: "(min-width: 1152px) 435.75px, (min-width: 1024px) calc(42.5vw - 53.85px), (min-width: 640px) calc(100vw - 100px), calc(100vw - 84px)",
-    };
-    const imgAttributes = {
-      alt: alt || "",
-      loading: priority ? "eager" : "lazy",
-      decoding: "async",
-      sizes: sizes[preset] || sizes.content,
-    };
-    if (priority) imgAttributes.fetchpriority = "high";
-
-    const result = await eleventyImage(imageSource, {
-      widths,
-      formats: ["avif", "webp", "jpeg"],
-      outputDir: "./_site/img/",
-      urlPath: "/img/",
-      returnType: preset === "feature" ? "object" : "html",
-      ...(preset === "feature" ? {
-        // Match the existing centered CSS crop, rather than downloading pixels
-        // discarded by object-fit: cover. Keep these outputs separate from headers.
-        manualCacheKey: "feature-cover-4x3-v1",
-        transform: (image, { width }) => image.resize({
-          width,
-          height: Math.round(width * 3 / 4),
-          fit: "cover",
-          position: "centre",
-          withoutEnlargement: true,
-        }),
-      } : {}),
-      htmlOptions: {
-        imgAttributes
-      }
-    });
-    if (preset !== "feature") return result;
-
-    // eleventy-img v7 can reconstruct source-ratio heights on a disk-cache hit
-    // without re-running transform. Our capped outputs always have this crop.
-    const cropped = Object.fromEntries(Object.entries(result).map(([format, images]) => [
-      format, images.map(image => ({ ...image, height: Math.round(image.width * 3 / 4) })),
-    ]));
-    return eleventyImage.generateHTML(cropped, imgAttributes);
-  };
-
-  eleventyConfig.addShortcode("image", renderImage);
+  const renderImage = createImageRenderer(settings);
 
   eleventyConfig.addShortcode("postCard", async function (post, headingLevel = 3) {
     const category = settings.categories.find(cat => cat.slug === post.data.category);
@@ -423,62 +306,6 @@ module.exports = function (eleventyConfig) {
     </div>
   </div>
 </article>`;
-  });
-
-  // --- jsonld shortcode ---
-  // Generates a <script type="application/ld+json"> block entirely in JS so
-  // Nunjucks autoescape never touches the serialized values.
-  // Eleventy wraps shortcode output in SafeString automatically, so it is
-  // output verbatim in the template.
-  eleventyConfig.addShortcode("jsonld", function () {
-    const ctx = this.ctx;
-    const siteUrl = settings.site.url;
-    const authorName = settings.site.author.name;
-    const resolved = resolveSchema(ctx.format || "", ctx.category || "", settings);
-    const schemaType = ctx.tags?.includes("post") ? "BlogPosting"
-      : VALID_SCHEMAS.has(resolved) ? resolved : "BlogPosting";
-
-    const schema = {
-      "@context": "https://schema.org",
-      ...(ctx.page?.url === "/about-me/"
-        ? buildProfilePageSchema({ siteUrl, author: settings.site.author, ctx })
-        : buildJsonLdSchema({ schemaType, siteUrl, authorName, author: settings.site.author, ctx, siteSettings: settings })),
-    };
-
-    const json = JSON.stringify(schema, null, 2)
-      .replace(/</g, "\\u003c")
-      .replace(/\u2028/g, "\\u2028")
-      .replace(/\u2029/g, "\\u2029");
-    return `<script type="application/ld+json">\n${json}\n</script>`;
-  });
-
-  // --- Markdown Image Override ---
-  // Ensure lazy loading and async decoding on all Markdown images.
-  // escAttr prevents XSS by HTML-encoding characters that break attribute context.
-  function escAttr(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  eleventyConfig.amendLibrary("md", (mdLib) => {
-    _md = mdLib; // capture Eleventy's shared markdown-it instance
-    mdLib.set({ html: false, linkify: false });
-    mdLib.renderer.rules.image = function (tokens, idx) {
-      const token = tokens[idx];
-      const src = escAttr(token.attrGet("src") || "");
-      const alt = escAttr(token.content || "");
-      return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
-    };
-  });
-
-  // Raw HTML is disabled on the shared Markdown renderer.
-  eleventyConfig.addFilter("markdownify", (str) => {
-    if (!str || !_md) return str || "";
-    return _md.render(String(str));
   });
 
   // --- Watch Targets ---
