@@ -1,0 +1,20 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: apps/personal/src/assets/images
+public_folder: /img
+
+collections:
+  - name: pages
+    label: Pagine
+    create: false
+    delete: false
+    files:
+      - name: chi-sono
+        label: Chi sono
+        file: apps/personal/src/content/pages/index.md
+        fields:
+          - { name: title, label: Titolo, widget: string }
+          - { name: body, label: Contenuto, widget: markdown }
+          - { name: permalink, widget: hidden, default: '/' }

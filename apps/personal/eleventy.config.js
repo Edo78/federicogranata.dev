@@ -23,6 +23,13 @@ module.exports = function (eleventyConfig) {
   if (fs.existsSync(path.join(__dirname, 'src/public'))) {
     eleventyConfig.addPassthroughCopy({ 'src/public': '/' });
   }
+  if (fs.existsSync(path.join(__dirname, 'src/admin'))) {
+    eleventyConfig.ignores.add('src/admin/index.html');
+    eleventyConfig.addPassthroughCopy({ 'src/admin': 'admin' });
+  }
+  if (fs.existsSync(path.join(__dirname, 'src/assets/images'))) {
+    eleventyConfig.addPassthroughCopy({ 'src/assets/images': 'img' });
+  }
 
   eleventyConfig.addTemplate('_includes/layouts/personal.njk', `<!doctype html>
 <html lang="{{ settings.site.language }}">
@@ -30,6 +37,7 @@ module.exports = function (eleventyConfig) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/css/style.css">
+  {% if page.url == '/' %}<script defer src="/js/identity.js"></script>{% endif %}
   {% include "partials/seo.njk" %}
 </head>
 <body>
