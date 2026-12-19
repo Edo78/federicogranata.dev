@@ -26,6 +26,11 @@ test('the apex homepage renders the migrated profile and its own SEO metadata', 
   assert.ok(main);
   assert.match(main, /<h1>Chi sono<\/h1>/);
   assert.match(main, /<p>Mi occupo di sviluppo software da oltre venticinque anni/);
+  assert.match(main, /<img[^>]+src="\/img\/federico-granata.jpg"[^>]+alt="Foto di Federico Granata"/);
+  assert.ok(fs.statSync(path.join(output, 'img/federico-granata.jpg')).size > 0);
+  assert.match(main, /Senior Backend Developer e autore/);
+  assert.match(main, /<h2>Di cosa mi occupo<\/h2>/);
+  assert.match(main, /<h2>Profili e contatti<\/h2>/);
   assert.match(main, /<h3\b[^>]*>KOReader Sync per Obsidian<\/h3>/);
   assert.ok(hrefs(main).includes('https://github.com/Edo78/obsidian-koreader-sync'));
 });
@@ -78,8 +83,7 @@ function makeFixture(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.copyFileSync(path.join(app, 'eleventy.config.js'), path.join(dir, 'eleventy.config.js'));
   fs.cpSync(path.join(app, 'src/content/pages'), path.join(dir, 'src/content/pages'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'src/_data'));
-  fs.copyFileSync(path.join(app, 'src/_data/settings.json'), path.join(dir, 'src/_data/settings.json'));
+  fs.cpSync(path.join(app, 'src/_data'), path.join(dir, 'src/_data'), { recursive: true });
   fs.symlinkSync(path.join(app, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
   return dir;
 }

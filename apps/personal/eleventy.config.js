@@ -18,6 +18,28 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPlugin(corePlugin, { settings });
   eleventyConfig.addCollection('pages', api => api.getFilteredByTag('page'));
   eleventyConfig.addFilter('canonicalUrl', value => new URL(value, settings.site.url).href);
+  eleventyConfig.addFilter('portraitPath', value =>
+    typeof value === 'string' && /^\/img\/[\w%.-]+\.(?:avif|gif|jpe?g|png|webp)$/i.test(value) ? value : null);
+  eleventyConfig.addFilter('profileContacts', profile => {
+    const contacts = new Map();
+    const add = (value, label) => {
+      try {
+        const url = new URL(value);
+        if (url.protocol === 'https:' && !url.username && !url.password && !contacts.has(url.href)) {
+          contacts.set(url.href, { href: url.href, label: label || url.hostname, rel: 'me' });
+        }
+      } catch { /* An empty or invalid editorial URL is omitted. */ }
+    };
+    for (const [field, label] of Object.entries({ github: 'GitHub', mastodon: 'Mastodon', linkedin: 'LinkedIn' })) {
+      add(profile.social?.[field], label);
+    }
+    for (const url of profile.sameAs || []) add(url);
+    if (typeof profile.email === 'string' && /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(profile.email)) {
+      const href = `mailto:${profile.email}`;
+      contacts.set(href, { href, label: 'Email' });
+    }
+    return [...contacts.values()];
+  });
   eleventyConfig.addGlobalData('env.INDEXING_ALLOWED', process.env.CONTEXT === 'production');
   eleventyConfig.setNunjucksEnvironmentOptions({ autoescape: true });
   if (fs.existsSync(path.join(__dirname, 'src/public'))) {
@@ -42,23 +64,51 @@ module.exports = function (eleventyConfig) {
 </head>
 <body>
   <header class="site-header page-shell">
-    <p>{{ settings.site.author.name }}</p>
+    <p>{{ settings.site.title }}</p>
     <nav aria-label="Navigazione principale">
       <ul>
         {% for item in settings.navigation %}
         <li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+        {% for entry in collections.pages %}
+        {% if entry.data.showInNavigation and entry.url %}
+        <li><a href="{{ entry.url }}"{% if page.url == entry.url %} aria-current="page"{% endif %}>{{ entry.data.title }}</a></li>
+        {% endif %}
         {% endfor %}
       </ul>
     </nav>
   </header>
   <main class="page-shell">
     <article>
-      <header class="article-header"><h1>{{ title }}</h1></header>
+      <header class="article-header">
+        <h1>{{ title }}</h1>
+        {% if page.url == '/' %}
+        {% set portrait = profile.image | portraitPath %}
+        <div class="profile-identity">
+          {% if portrait %}<img class="profile-portrait" src="{{ portrait }}" alt="Foto di {{ profile.name }}" width="320" height="320" decoding="async">{% endif %}
+          <div>
+            <p class="profile-name">{{ profile.name }}{% if profile.alternateName %} <span>({{ profile.alternateName }})</span>{% endif %}</p>
+            {% if profile.jobTitle %}<p>{{ profile.jobTitle }}</p>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </header>
       <div class="prose">
         {% if page.url == '/' %}
-        {{ settings.site.author.description | markdownify | safe }}
+        {{ profile.description | markdownify | safe }}
+        {% if profile.knowsAbout | length %}
+        <h2>Di cosa mi occupo</h2>
+        <ul>{% for topic in profile.knowsAbout %}<li>{{ topic }}</li>{% endfor %}</ul>
+        {% endif %}
         {% endif %}
         {{ content | safe }}
+        {% if page.url == '/' %}
+        {% set contacts = profile | profileContacts %}
+        {% if contacts | length %}
+        <h2>Profili e contatti</h2>
+        <ul>{% for contact in contacts %}<li><a href="{{ contact.href }}"{% if contact.rel %} rel="{{ contact.rel }}"{% endif %}>{{ contact.label }}</a></li>{% endfor %}</ul>
+        {% endif %}
+        {% endif %}
       </div>
     </article>
   </main>

@@ -15,22 +15,19 @@ const read = file => fs.readFileSync(file, 'utf8');
 const built = file => read(path.join(app, '_site', file));
 const config = () => yaml.load(built('admin/config.yml'));
 
-test('built Decap configuration exposes only the Chi sono file on main', () => {
+test('Decap keeps the homepage fixed and enables independent personal pages', () => {
   const cms = config();
-  assert.deepEqual(cms, {
-    backend: { name: 'git-gateway', branch: 'main' },
-    media_folder: 'apps/personal/src/assets/images',
-    public_folder: '/img',
-    collections: [{ name: 'pages', label: 'Pagine', create: false, delete: false, files: [{
-      name: 'chi-sono', label: 'Chi sono', file: 'apps/personal/src/content/pages/index.md',
-      fields: [
-        { name: 'title', label: 'Titolo', widget: 'string' },
-        { name: 'body', label: 'Contenuto', widget: 'markdown' },
-        { name: 'permalink', widget: 'hidden', default: '/' },
-      ],
-    }] }],
-  });
-  assert.equal(fs.realpathSync(path.resolve(repo, cms.collections[0].files[0].file)), path.join(app, 'src/content/pages/index.md'));
+  assert.deepEqual(cms.backend, { name: 'git-gateway', branch: 'main' });
+  const [homepage, pages] = cms.collections;
+  assert.equal(homepage.create, false);
+  assert.equal(homepage.delete, false);
+  assert.deepEqual(homepage.files.map(({ file }) => fs.realpathSync(path.resolve(repo, file))), [
+    path.join(app, 'src/content/pages/index.md'),
+  ]);
+  assert.deepEqual(homepage.files[0].fields.map(({ name }) => name), ['title', 'body', 'permalink', 'profile']);
+  assert.equal(pages.folder, 'apps/personal/src/content/pages/pagine');
+  assert.equal(pages.create, true);
+  assert.ok(pages.fields.every(field => field.name !== 'permalink'));
 });
 
 test('admin is copied verbatim, not indexed, and only loads pinned scripts in order', () => {
@@ -67,7 +64,7 @@ test('only homepage Identity callbacks move to the same-origin admin route', () 
   }
 });
 
-test('an isolated CMS-shaped save preserves the canonical root and pages collection', t => {
+test('CMS-shaped profile, homepage and page changes render independently', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'personal-cms-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const { file, fields } = config().collections[0].files[0];
@@ -75,7 +72,12 @@ test('an isolated CMS-shaped save preserves the canonical root and pages collect
   const rel = path.relative(app, entry);
   const original = read(entry);
   const originalFields = yaml.load(original.match(/^---\n([\s\S]*?)\n---\n/)[1]);
-  const content = { ...originalFields, title: 'Chi sono — prova', body: 'Una modifica isolata.' };
+  const profile = structuredClone(originalFields.profile);
+  profile.jobTitle = 'Ruolo aggiornato da CMS';
+  profile.knowsAbout = ['Competenza aggiornata da CMS'];
+  profile.social.github = 'https://example.org/nuovo-profilo';
+  profile.sameAs = ['javascript:void(0)', profile.social.github];
+  const content = { ...originalFields, profile, title: 'Chi sono — prova', body: 'Una modifica isolata.' };
   const metadata = Object.fromEntries(fields.filter(field => field.name !== 'body').map(field => [
     field.name, content[field.name] ?? field.default,
   ]));
@@ -85,6 +87,8 @@ test('an isolated CMS-shaped save preserves the canonical root and pages collect
   fs.copyFileSync(path.join(app, 'eleventy.config.js'), path.join(dir, 'eleventy.config.js'));
   fs.symlinkSync(path.join(app, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
   fs.writeFileSync(path.join(dir, rel), `---\n${yaml.dump(metadata)}---\n\n${content.body}\n`);
+  const pagesFolder = path.relative(app, path.resolve(repo, config().collections[1].folder));
+  fs.writeFileSync(path.join(dir, pagesFolder, 'progetti.md'), '---\ntitle: Progetti\nshowInNavigation: true\n---\n\nUna scheda di progetto.\n');
   fs.writeFileSync(path.join(dir, 'src/collections-check.njk'), '{% for entry in collections.pages %}{{ entry.url }}\n{% endfor %}');
   const buildLog = execFileSync(path.join(app, 'node_modules/.bin/eleventy'), [], {
     cwd: dir,
@@ -95,8 +99,17 @@ test('an isolated CMS-shaped save preserves the canonical root and pages collect
   const html = read(path.join(dir, '_site/index.html'));
   assert.match(html, /<h1>Chi sono — prova<\/h1>/);
   assert.match(html, /<p>Una modifica isolata\.<\/p>/);
+  assert.match(html, /Ruolo aggiornato da CMS/);
+  assert.match(html, /Competenza aggiornata da CMS/);
+  assert.equal(html.match(/href="https:\/\/example\.org\/nuovo-profilo"/g)?.length, 1);
+  assert.doesNotMatch(html, /href="javascript:/);
+  assert.match(html, /href="\/pagine\/progetti\/">Progetti/);
   assert.match(html, /rel="canonical" href="https:\/\/federicogranata\.dev\/"/);
   assert.ok(!fs.existsSync(path.join(dir, '_site/index/index.html')));
-  assert.equal(read(path.join(dir, '_site/collections-check/index.html')).trim(), '/');
+  assert.deepEqual(read(path.join(dir, '_site/collections-check/index.html')).trim().split(/\s+/).sort(), ['/', '/pagine/progetti/']);
+  const sibling = read(path.join(dir, '_site/pagine/progetti/index.html'));
+  assert.match(sibling, /href="\/pagine\/progetti\/" aria-current="page">Progetti/);
+  assert.match(sibling, /Una scheda di progetto/);
+  assert.doesNotMatch(sibling, /Ruolo aggiornato da CMS|Di cosa mi occupo|Profili e contatti/);
   assert.equal(read(entry), original);
 });

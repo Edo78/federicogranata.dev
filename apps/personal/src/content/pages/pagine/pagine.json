@@ -1,0 +1,3 @@
+{
+  "permalink": "/pagine/{{ page.fileSlug }}/"
+}
