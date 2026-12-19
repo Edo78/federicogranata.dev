@@ -1,7 +1,16 @@
 {
   "name": "@federicogranata/personal",
   "version": "0.0.0",
-  "description": "Personal site stub (populated in Phase 3)",
+  "description": "Eleventy personal site for federicogranata.dev",
   "type": "commonjs",
-  "private": true
+  "private": true,
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && ELEVENTY_ENV=production eleventy"
+  },
+  "dependencies": {
+    "@federicogranata/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.6"
+  }
 }
