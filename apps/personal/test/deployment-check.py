@@ -53,7 +53,7 @@ class DeploymentTests(unittest.TestCase):
                 })
                 self.assertTrue(build["ignore"].strip())
         # This verifies the candidate file, not which file the dashboard selects.
-        self.assertEqual(set(self.personal), {"build", "redirects", "headers"})
+        self.assertEqual(set(self.personal), {"build", "headers"})
         self.assertEqual(self.blog["functions"], {
             "directory": "netlify/functions",
             "mastodon-comments": {"included_files": ["src/_data/mastodon.json"]},
@@ -68,7 +68,7 @@ class DeploymentTests(unittest.TestCase):
             "cms-media-attachments": {"environment": {"CMS_GITHUB_BRANCH": "cms-media-attachments"}},
         })
 
-    def test_redirect_order_and_exact_targets(self):
+    def test_readiness_preserves_only_existing_blog_redirects(self):
         legacy = (
             ("lalba-di-una-nuova-era", "opinioni"),
             ("scrivo-non-solo-post", "narrativa"),
@@ -78,11 +78,8 @@ class DeploymentTests(unittest.TestCase):
         )
         self.assertEqual(self.blog["redirects"], [
             *(redirect(f"/{slug}/", f"/{category}/{slug}/") for slug, category in legacy),
-            redirect("/about-me/", APEX, force=True),
-            redirect("/about-me", APEX, force=True),
             redirect("/*", "/404.html", 404),
         ])
-        self.assertEqual(self.personal["redirects"], [redirect(WWW + "*", APEX + ":splat", force=True)])
 
     def test_header_scope(self):
         shared = {

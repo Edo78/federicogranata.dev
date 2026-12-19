@@ -19,12 +19,6 @@ git --no-replace-objects diff --quiet --no-ext-diff --no-renames "$old" "$new" -
   NETLIFY_USE_PNPM = "true"
   PNPM_VERSION = "11.1.3"
 
-[[redirects]]
-  from = "https://www.federicogranata.dev/*"
-  to = "https://federicogranata.dev/:splat"
-  status = 301
-  force = true
-
 [[headers]]
   for = "/*"
   [headers.values]
