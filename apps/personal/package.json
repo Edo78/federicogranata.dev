@@ -5,13 +5,17 @@
   "type": "commonjs",
   "private": true,
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && ELEVENTY_ENV=production eleventy",
+    "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && pnpm run build:css && ELEVENTY_ENV=production eleventy",
+    "build:css": "tailwindcss -i tailwind.css -o _site/css/style.css --minify",
     "check": "pnpm run build && node --test test/output-check.js"
   },
   "dependencies": {
     "@federicogranata/core": "workspace:*"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.6"
+    "@11ty/eleventy": "^3.1.6",
+    "@tailwindcss/cli": "^4.3.3",
+    "js-yaml": "4.3.2",
+    "tailwindcss": "^4.3.3"
   }
 }

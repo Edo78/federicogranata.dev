@@ -1,0 +1,93 @@
+@import "tailwindcss" source(none);
+@import "@federicogranata/core/css/base.css";
+@config "./tailwind.config.js";
+
+/* Use app-owned regular faces; let the browser synthesize emphasis. */
+@font-face {
+  font-family: "Personal Plex Sans";
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Personal Newsreader";
+  font-display: swap;
+  src: url("/fonts/newsreader-regular.woff2") format("woff2");
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Personal Plex Sans", var(--font-sans);
+}
+
+.page-shell {
+  width: calc(100% - 2rem);
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.article-header {
+  padding-top: clamp(2.5rem, 7vw, 5rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.article-header h1,
+.prose :is(h2, h3, h4) {
+  font-family: "Personal Newsreader", var(--font-serif);
+  color: var(--color-text-strong);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+}
+
+.article-header h1 {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.prose {
+  padding-block: 1.5rem 4rem;
+  font-size: 1.125rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.prose > * + * {
+  margin-block-start: 1em;
+}
+
+.prose h2 {
+  margin-block-start: 1.5em;
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+}
+
+.prose :is(h3, h4) { font-size: 1.5rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose :is(ul, ol) { padding-inline-start: 1.5em; }
+
+a {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+
+a:hover { color: var(--color-accent); }
+a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }

@@ -20,16 +20,20 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('canonicalUrl', value => new URL(value, settings.site.url).href);
   eleventyConfig.addGlobalData('env.INDEXING_ALLOWED', process.env.CONTEXT === 'production');
   eleventyConfig.setNunjucksEnvironmentOptions({ autoescape: true });
+  if (fs.existsSync(path.join(__dirname, 'src/public'))) {
+    eleventyConfig.addPassthroughCopy({ 'src/public': '/' });
+  }
 
   eleventyConfig.addTemplate('_includes/layouts/personal.njk', `<!doctype html>
 <html lang="{{ settings.site.language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   {% include "partials/seo.njk" %}
 </head>
 <body>
-  <header>
+  <header class="site-header page-shell">
     <p>{{ settings.site.author.name }}</p>
     <nav aria-label="Navigazione principale">
       <ul>
@@ -39,12 +43,16 @@ module.exports = function (eleventyConfig) {
       </ul>
     </nav>
   </header>
-  <main>
-    <h1>{{ title }}</h1>
-    {% if page.url == '/' %}
-    {{ settings.site.author.description | markdownify | safe }}
-    {% endif %}
-    {{ content | safe }}
+  <main class="page-shell">
+    <article>
+      <header class="article-header"><h1>{{ title }}</h1></header>
+      <div class="prose">
+        {% if page.url == '/' %}
+        {{ settings.site.author.description | markdownify | safe }}
+        {% endif %}
+        {{ content | safe }}
+      </div>
+    </article>
   </main>
 </body>
 </html>`);
