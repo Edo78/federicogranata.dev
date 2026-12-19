@@ -2,6 +2,15 @@
   base = "apps/blog"
   command = "pnpm run check"
   publish = "_site"
+  # Netlify skips on 0. Only skip when Git confirms a clean scoped diff.
+  ignore = '''
+old=$(git --no-replace-objects rev-parse --verify --end-of-options "${CACHED_COMMIT_REF:-}^{commit}") || exit 1
+new=$(git --no-replace-objects rev-parse --verify --end-of-options "${COMMIT_REF:-}^{commit}") || exit 1
+git --no-replace-objects merge-base --is-ancestor "$old" "$new" || exit 1
+git --no-replace-objects diff --quiet --no-ext-diff --no-renames "$old" "$new" -- \
+  ':/apps/blog/' ':/packages/core/' ':/package.json' ':/pnpm-lock.yaml' \
+  ':/pnpm-workspace.yaml' ':/.nvmrc' ':/netlify.toml' || exit 1
+'''
 
 [build.environment]
   NODE_VERSION = "22"
@@ -51,6 +60,18 @@
   from = "/appunti-elettronici/"
   to = "/tecnologia/appunti-elettronici/"
   status = 301
+
+[[redirects]]
+  from = "/about-me/"
+  to = "https://federicogranata.dev/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about-me"
+  to = "https://federicogranata.dev/"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/*"

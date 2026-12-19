@@ -1,0 +1,47 @@
+# Select apps/personal as the Package directory in this site's dashboard.
+# Verify the effective base and config in the hosted log before publication.
+[build]
+  base = "apps/personal"
+  command = "pnpm run check"
+  publish = "_site"
+  # Netlify skips on 0. Watch root netlify.toml as a shared resolution input.
+  ignore = '''
+old=$(git --no-replace-objects rev-parse --verify --end-of-options "${CACHED_COMMIT_REF:-}^{commit}") || exit 1
+new=$(git --no-replace-objects rev-parse --verify --end-of-options "${COMMIT_REF:-}^{commit}") || exit 1
+git --no-replace-objects merge-base --is-ancestor "$old" "$new" || exit 1
+git --no-replace-objects diff --quiet --no-ext-diff --no-renames "$old" "$new" -- \
+  ':/apps/personal/' ':/packages/core/' ':/package.json' ':/pnpm-lock.yaml' \
+  ':/pnpm-workspace.yaml' ':/.nvmrc' ':/netlify.toml' || exit 1
+'''
+
+[build.environment]
+  NODE_VERSION = "22"
+  NETLIFY_USE_PNPM = "true"
+  PNPM_VERSION = "11.1.3"
+
+[[redirects]]
+  from = "https://www.federicogranata.dev/*"
+  to = "https://federicogranata.dev/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "DENY"
+
+# The apex callback only uses local JS. The pinned widget and Decap load here;
+# Identity and Git Gateway use same-origin endpoints over HTTPS.
+# Decap uses AJV, inline styles, and temporary blob media in the editor.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.jsdelivr.net/npm/netlify-identity-widget@1.9.2/build/netlify-identity-widget.js https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "DENY"
