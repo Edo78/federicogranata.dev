@@ -1,0 +1,12 @@
+{
+  "site": {
+    "url": "https://federicogranata.dev",
+    "title": "Federico Granata",
+    "description": "Profilo e progetti di Federico Granata.",
+    "language": "it",
+    "locale": "it_IT",
+    "timezone": "Europe/Rome"
+  },
+  "categories": [],
+  "navigation": [{ "label": "Chi sono", "url": "/" }]
+}

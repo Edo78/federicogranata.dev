@@ -14,30 +14,20 @@ overrides:
 
 importers:
 
-  .:
+  .: {}
+
+  apps/blog:
     dependencies:
+      '@federicogranata/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
       '@11ty/eleventy':
         specifier: 3.1.6
         version: 3.1.6
-      '@11ty/eleventy-img':
-        specifier: ^7.0.0
-        version: 7.1.1
-      '@11ty/eleventy-plugin-rss':
-        specifier: ^3.1.0
-        version: 3.1.0
-      '@11ty/eleventy-plugin-syntaxhighlight':
-        specifier: ^5.0.2
-        version: 5.0.2
-      luxon:
-        specifier: ^3.7.2
-        version: 3.7.2
-    devDependencies:
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20(tailwindcss@4.3.5)
       concurrently:
         specifier: ^9.2.5
         version: 9.2.5
@@ -54,11 +44,54 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
 
-  apps/blog: {}
+  apps/personal:
+    dependencies:
+      '@federicogranata/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@11ty/eleventy':
+        specifier: 3.1.6
+        version: 3.1.6
+      '@tailwindcss/cli':
+        specifier: ^4.3.3
+        version: 4.3.5
+      js-yaml:
+        specifier: 4.3.2
+        version: 4.3.2
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
 
-  apps/personal: {}
-
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@11ty/eleventy':
+        specifier: 3.1.6
+        version: 3.1.6
+      '@11ty/eleventy-img':
+        specifier: ^7.0.0
+        version: 7.1.1
+      '@11ty/eleventy-plugin-rss':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@11ty/eleventy-plugin-syntaxhighlight':
+        specifier: ^5.0.2
+        version: 5.0.2
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
+      js-yaml:
+        specifier: 4.3.2
+        version: 4.3.2
+      luxon:
+        specifier: ^3.7.2
+        version: 3.7.2
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
 
 packages:
 

@@ -1,0 +1,219 @@
+---
+permalink: /admin/config.yml
+eleventyExcludeFromCollections: true
+---
+{% if env.ELEVENTY_ENV == 'development' %}
+local_backend: true
+{% endif %}
+
+backend:
+  name: github
+  repo: {{ env.CMS_GITHUB_REPO | yamlScalar | safe }}
+  branch: {{ env.CMS_GITHUB_BRANCH | yamlScalar | safe }}
+  auth_scope: {{ env.CMS_GITHUB_AUTH_SCOPE | yamlScalar | safe }}
+  base_url: https://api.netlify.com
+  auth_endpoint: auth
+  site_domain: {{ env.CMS_OAUTH_SITE_DOMAIN | yamlScalar | safe }}
+  commit_messages:
+    create: {% raw %}'content: create {{collection}} "{{slug}}"'{% endraw %}
+    update: {% raw %}'content: update {{collection}} "{{slug}}"'{% endraw %}
+    delete: {% raw %}'content: delete {{collection}} "{{slug}}"'{% endraw %}
+    uploadMedia: {% raw %}'content: upload "{{path}}"'{% endraw %}
+    deleteMedia: {% raw %}'content: delete "{{path}}"'{% endraw %}
+
+site_url: {{ (env.CMS_SITE_URL or settings.site.url) | yamlScalar | safe }}
+
+media_folder: "apps/blog/src/assets/images"
+public_folder: "/img"
+
+collections:
+  - name: "posts"
+    label: "Posts"
+    folder: "apps/blog/src/content/posts"
+    create: true
+    slug: "{% raw %}{{slug}}{% endraw %}"
+    sortable_fields:
+      - { field: "date", default_sort: "desc" }
+      - title
+      - description
+      - commit_author
+      - commit_date
+    fields:
+      # ── Identity ──────────────────────────────────────────────
+      - { label: "Titolo", name: "title", widget: "string" }
+      - { label: "Descrizione", name: "description", widget: "text" }
+      - label: "Categoria"
+        name: "category"
+        widget: "category-select"
+        options:
+{% for cat in settings.categories %}
+          - { label: {{ cat.name | yamlScalar | safe }}, value: {{ cat.slug | yamlScalar | safe }} }
+{% endfor %}
+      - label: "Formato"
+        name: "format"
+        widget: "select"
+        options:
+{% for format in settings.formats %}
+          - { label: {{ format.label | yamlScalar | safe }}, value: {{ format.value | yamlScalar | safe }} }
+{% endfor %}
+      - { label: "Topic", name: "tags", widget: "category-tags", required: false }
+      # ── Status ────────────────────────────────────────────────
+      - { label: "Pubblicato", name: "published", widget: "boolean", default: false, hint: "Approva la pubblicazione: se la data è futura, l'articolo resta programmato fino a quel momento. Se disattivo, resta una bozza." }
+      - { label: "In evidenza", name: "pinned", widget: "boolean", default: false, hint: "La home, ogni categoria e ogni topic mostrano il proprio post in evidenza più recente per data di pubblicazione." }
+      - label: "Stato editoriale"
+        name: "status"
+        widget: "select"
+        default: "current"
+        hint: "Corrente è lo stato normale, senza avvisi. Usa Da rivedere o Archivio quando il testo richiede una nota; Evergreen per contenuti durevoli."
+        options:
+          - { label: "Corrente", value: "current" }
+          - { label: "Evergreen", value: "evergreen" }
+          - { label: "Da rivedere", value: "needs-review" }
+          - { label: "Archivio", value: "archived" }
+      - { label: "Data", name: "date", widget: "datetime", hint: "Data e ora di pubblicazione. In produzione gli articoli futuri restano nascosti; nelle anteprime sono visibili." }
+      - { label: "Aggiornato", name: "updated", widget: "datetime", required: false }
+      - { label: "Ultima verifica tecnica", name: "lastVerified", widget: "datetime", required: false }
+      # ── Media ─────────────────────────────────────────────────
+      - { label: "Cover", name: "cover", widget: "image", required: false, media_library: { config: { multiple: false } } }
+      - { label: "Testo alternativo cover", name: "coverAlt", widget: "string", required: false, hint: "Lascia vuoto se l'immagine è solo decorativa" }
+      - label: "Allegati"
+        label_singular: "Allegato"
+        name: "attachments"
+        widget: "list"
+        required: false
+        hint: "Aggiungi un elemento per ciascun formato, ad esempio PDF ed EPUB dello stesso racconto."
+        summary: "{% raw %}{{fields.label}} {{fields.file}}{% endraw %}"
+        fields:
+          - { label: "Etichetta", name: "label", widget: "string", required: false, hint: "Es. Scarica PDF o Scarica EPUB; se vuoto si usa il nome del file." }
+          - label: "File"
+            name: "file"
+            widget: "file"
+            media_folder: "/apps/blog/src/assets/files"
+            public_folder: "/files"
+            media_library: { allow_multiple: false, config: { multiple: false } }
+      # Keep legacy single attachments when an older entry is edited.
+      - { name: "attachment", widget: "hidden", required: false }
+      - { label: "Repository del progetto", name: "repository", widget: "string", required: false, hint: "Link facoltativo al codice del progetto descritto nell'articolo, ad esempio su GitHub. Non è il repository del blog." }
+      # ── Contenuto ─────────────────────────────────────────────
+      - { label: "Contenuto", name: "body", widget: "markdown" }
+
+  - name: "pages"
+    label: "Pagine"
+    folder: "apps/blog/src/content/pages"
+    create: true
+    fields:
+      - { label: "Titolo", name: "title", widget: "string" }
+      - { label: "Descrizione", name: "description", widget: "text", required: false, hint: "Per Chi sono, la descrizione viene dalle impostazioni dell'autore." }
+      - { label: "Pubblicata", name: "published", widget: "boolean", default: false }
+      - { label: "Contenuto", name: "body", widget: "markdown" }
+
+  - name: "settings"
+    label: "Impostazioni"
+    files:
+      - label: "Impostazioni Sito"
+        name: "site-settings"
+        file: "apps/blog/src/_data/settings.json"
+        fields:
+          - label: "Sito"
+            name: "site"
+            widget: "object"
+            fields:
+              - { label: "Titolo", name: "title", widget: "string" }
+              - { label: "Descrizione", name: "description", widget: "text" }
+              - { label: "URL", name: "url", widget: "string" }
+              - { label: "Lingua", name: "language", widget: "string" }
+              - { label: "Locale social", name: "locale", widget: "string" }
+              - { label: "Fuso orario", name: "timezone", widget: "string" }
+              - label: "Autore"
+                name: "author"
+                widget: "object"
+                fields:
+                  - { label: "Nome e cognome", name: "name", widget: "string" }
+                  - { label: "Pseudonimo", name: "alternateName", widget: "string", required: false }
+                  - { label: "Biografia", name: "description", widget: "text", required: false }
+                  - { label: "Professione", name: "jobTitle", widget: "string", required: false }
+                  - label: "Fotografia dell'autore"
+                    name: "image"
+                    widget: "image"
+                    required: false
+                    hint: "Facoltativa. Viene mostrata in Chi sono e utilizzata nei dati strutturati della persona. Nessuna immagine predefinita."
+                    media_folder: "/apps/blog/src/assets/images"
+                    public_folder: "/img"
+                    choose_url: false
+                    media_library: { allow_multiple: false, config: { multiple: false } }
+                  - label: "Competenze e interessi"
+                    name: "knowsAbout"
+                    widget: "list"
+                    required: false
+                    default: []
+                    field: { label: "Competenza", name: "topic", widget: "string" }
+                  - label: "Altri profili personali e professionali"
+                    name: "sameAs"
+                    widget: "list"
+                    required: false
+                    default: []
+                    hint: "GitHub, Mastodon e LinkedIn sono già inclusi dai campi Social. Aggiungi solo altri profili che rappresentano te, non il bot del blog."
+                    field: { label: "URL del profilo", name: "url", widget: "string" }
+                  - { label: "Email", name: "email", widget: "string" }
+                  - label: "Social"
+                    name: "social"
+                    widget: "object"
+                    fields:
+                      - { label: "GitHub", name: "github", widget: "string" }
+                      - { label: "Mastodon", name: "mastodon", widget: "string" }
+                      - { label: "LinkedIn", name: "linkedin", widget: "string", required: false }
+              - { label: "Post per pagina", name: "postsPerPage", widget: "number", value_type: "int", min: 1, max: 100 }
+              - { label: "Post nel feed", name: "feedSize", widget: "number", value_type: "int", min: 1, max: 100 }
+              - { label: "Data fallback feed", name: "feedFallbackDate", widget: "datetime" }
+              - { label: "Testo sezione vuota", name: "emptyStateText", widget: "markdown", required: false }
+              - label: "Immagini"
+                name: "images"
+                widget: "object"
+                fields:
+                  - label: "Thumbnail"
+                    name: "thumbnail"
+                    widget: "object"
+                    fields:
+                      - { label: "Larghezza", name: "width", widget: "number", value_type: "int", min: 1, max: 4000 }
+                  - label: "Header"
+                    name: "header"
+                    widget: "object"
+                    fields:
+                      - { label: "Larghezza", name: "width", widget: "number", value_type: "int", min: 1, max: 4000 }
+                  - label: "Contenuto"
+                    name: "content"
+                    widget: "object"
+                    fields:
+                      - { label: "Larghezza", name: "width", widget: "number", value_type: "int", min: 1, max: 4000 }
+                  - label: "Copertina in evidenza"
+                    name: "feature"
+                    widget: "object"
+                    fields:
+                      - { label: "Larghezza massima", name: "width", widget: "number", value_type: "int", min: 1, max: 4000 }
+          - label: "Formati"
+            name: "formats"
+            widget: "list"
+            fields:
+              - { label: "Etichetta", name: "label", widget: "string" }
+              - { label: "Valore", name: "value", widget: "string" }
+              - label: "Schema"
+                name: "schema"
+                widget: "select"
+                required: false
+                hint: "Impostazione storica conservata per compatibilità. Il JSON-LD degli articoli usa sempre BlogPosting."
+                options: ["BlogPosting", "CreativeWork", "ShortStory"]
+          - label: "Categorie"
+            name: "categories"
+            widget: "list"
+            hint: "L'ordine delle categorie definisce anche il menu di navigazione, tra Home e Chi sono."
+            fields:
+              - { label: "Nome", name: "name", widget: "string" }
+              - { label: "Slug", name: "slug", widget: "string" }
+              - { label: "Descrizione", name: "description", widget: "text" }
+              - { label: "Schema Default", name: "defaultSchema", widget: "string", hint: "Impostazione storica conservata per compatibilità; gli articoli usano BlogPosting." }
+              - { label: "Testo vuoto (opzionale)", name: "emptyText", widget: "markdown", required: false }
+              - label: "Tags"
+                name: "tags"
+                widget: "list"
+                fields:
+                  - { label: "Nome", name: "name", widget: "string" }

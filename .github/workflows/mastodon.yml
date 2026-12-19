@@ -33,4 +33,4 @@ jobs:
           MASTODON_USERNAME: ${{ vars.MASTODON_USERNAME }}
           MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
           NETLIFY_BUILD_HOOK: ${{ secrets.MASTODON_NETLIFY_BUILD_HOOK }}
-        run: node scripts/mastodon-publish.js
+        run: node apps/blog/scripts/mastodon-publish.js

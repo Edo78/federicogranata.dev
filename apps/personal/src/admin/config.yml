@@ -1,0 +1,63 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: apps/personal/src/assets/images
+public_folder: /img
+
+collections:
+  - name: homepage
+    label: Homepage
+    create: false
+    delete: false
+    files:
+      - name: chi-sono
+        label: Chi sono
+        file: apps/personal/src/content/pages/index.md
+        fields:
+          - { name: title, label: Titolo, widget: string }
+          - { name: body, label: Contenuto, widget: markdown }
+          - { name: permalink, widget: hidden, default: '/' }
+          - name: profile
+            label: Profilo e contatti
+            widget: object
+            fields:
+              - { name: name, label: Nome e cognome, widget: string }
+              - { name: alternateName, label: Pseudonimo, widget: string, required: false }
+              - { name: description, label: Biografia, widget: markdown, required: false }
+              - { name: jobTitle, label: Professione, widget: string, required: false }
+              - name: image
+                label: Ritratto
+                widget: image
+                required: false
+                choose_url: false
+                media_folder: /apps/personal/src/assets/images
+                public_folder: /img
+              - name: knowsAbout
+                label: Competenze e interessi
+                widget: list
+                required: false
+                field: { name: topic, label: Competenza, widget: string }
+              - { name: email, label: Email pubblica, widget: string, required: false }
+              - name: social
+                label: Social
+                widget: object
+                required: false
+                fields:
+                  - { name: github, label: GitHub, widget: string, required: false }
+                  - { name: mastodon, label: Mastodon, widget: string, required: false }
+                  - { name: linkedin, label: LinkedIn, widget: string, required: false }
+              - name: sameAs
+                label: Altri profili
+                widget: list
+                required: false
+                field: { name: url, label: URL, widget: string }
+  - name: pages
+    label: Pagine
+    folder: apps/personal/src/content/pages/pagine
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { name: title, label: Titolo, widget: string }
+      - { name: body, label: Contenuto, widget: markdown }
+      - { name: showInNavigation, label: Mostra nel menu, widget: boolean, default: false, required: false }

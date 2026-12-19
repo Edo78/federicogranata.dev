@@ -2,8 +2,8 @@
 
 reviews:
   path_filters:
-    - "!src/public/js/goatcounter.js"
-    - "!src/public/js/goatcounter.LICENSE.txt"
+    - "!apps/blog/src/public/js/goatcounter.js"
+    - "!apps/blog/src/public/js/goatcounter.LICENSE.txt"
 
   path_instructions:
     - path: "**/*"
