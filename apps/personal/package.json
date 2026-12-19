@@ -5,7 +5,8 @@
   "type": "commonjs",
   "private": true,
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && ELEVENTY_ENV=production eleventy"
+    "build": "node -e \"require('node:fs').rmSync('_site', { recursive: true, force: true })\" && ELEVENTY_ENV=production eleventy",
+    "check": "pnpm run build && node --test test/output-check.js"
   },
   "dependencies": {
     "@federicogranata/core": "workspace:*"

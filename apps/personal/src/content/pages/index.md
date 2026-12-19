@@ -1,7 +1,5 @@
 ---
 title: Chi sono
-tags: [page]
-layout: layouts/personal.njk
 permalink: /
 ---
 
