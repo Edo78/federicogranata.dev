@@ -50,14 +50,30 @@ test('homepage uses the shared site shell and profile styles', () => {
   assert.match(css, /radial-gradient\(/);
 });
 
-test('the published regular fonts match their recorded bytes and include their licenses', () => {
-  const fonts = {
-    'ibm-plex-sans': '3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e',
-    newsreader: 'e66067814f1c672d33a457e4f4d102c818b481420e2234cf685ebdbf2f443904',
-  };
-  for (const [family, sha256] of Object.entries(fonts)) {
-    const data = fs.readFileSync(path.join(output, `fonts/${family}-regular.woff2`));
-    assert.equal(createHash('sha256').update(data).digest('hex'), sha256, family);
+test('public styles need no inline or remote CSS and all font faces are self-hosted', () => {
+  const html = read(output);
+  assert.doesNotMatch(html, /<style\b|<[a-z][^>]*\sstyle\s*=/i);
+  const stylesheets = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi)];
+  assert.deepEqual(stylesheets.map(([tag]) => tag.match(/\bhref="([^"]+)"/)?.[1]), ['/css/style.css']);
+
+  const css = read(output, 'css/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(css, /@import\b/i);
+  const manifest = require(path.join(path.dirname(require.resolve('@federicogranata/core')), 'fonts-manifest.json'));
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/gi)];
+  assert.equal(faces.length, Object.keys(manifest.sha256).length);
+  const seen = new Set();
+  for (const [, face] of faces) {
+    const sources = [...face.matchAll(/url\(\s*["']?([^\s"')]+)["']?\s*\)/gi)];
+    assert.equal(sources.length, 1);
+    const [, url] = sources[0];
+    assert.match(url, /^\/fonts\/[\w-]+\.woff2$/);
+    const filename = path.basename(url);
+    seen.add(filename);
+    const data = fs.readFileSync(path.join(output, url.slice(1)));
+    assert.equal(createHash('sha256').update(data).digest('hex'), manifest.sha256[filename], filename);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(manifest.sha256).sort());
+  for (const family of ['ibm-plex-sans', 'ibm-plex-mono', 'newsreader']) {
     const license = read(output, `fonts/${family}.LICENSE.txt`);
     assert.match(license, /Copyright/);
     assert.match(license, /SIL OPEN FONT LICENSE Version 1\.1/);
