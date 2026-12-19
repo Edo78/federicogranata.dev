@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -27,6 +28,36 @@ test('the apex homepage renders the migrated profile and its own SEO metadata', 
   assert.match(main, /<p>Mi occupo di sviluppo software da oltre venticinque anni/);
   assert.match(main, /<h3\b[^>]*>KOReader Sync per Obsidian<\/h3>/);
   assert.ok(hrefs(main).includes('https://github.com/Edo78/obsidian-koreader-sync'));
+});
+
+test('homepage links the compiled personal theme without blog-only selectors', () => {
+  const html = read(output);
+  assert.match(html, /<link rel="stylesheet" href="\/css\/style\.css">/);
+  for (const [tag, hook] of [['main', 'page-shell'], ['header', 'article-header'], ['div', 'prose']]) {
+    assert.match(html, new RegExp(`<${tag} class="${hook}">`));
+  }
+  const css = read(output, 'css/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [token, value] of Object.entries({ bg: '#0d0c10', text: '#e3ddd3', 'accent-strong': '#a9c4df' })) {
+    assert.ok(css.includes(`--color-${token}:${value}`));
+    assert.ok(css.includes(`var(--color-${token})`));
+  }
+  const selectors = [...css.matchAll(/(?:^|(?<=[{}]))\s*([^{}]+?)(?=\{)/g)]
+    .map(match => match[1]).filter(selector => !selector.startsWith('@')).join('\n');
+  assert.doesNotMatch(selectors, /\.(?:post|article-shell|category|pagination|pinned|badge|archive|token|language-|highlight|prism)[\w-]*/);
+});
+
+test('the published regular fonts match their recorded bytes and include their licenses', () => {
+  const fonts = {
+    'ibm-plex-sans': '3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e',
+    newsreader: 'e66067814f1c672d33a457e4f4d102c818b481420e2234cf685ebdbf2f443904',
+  };
+  for (const [family, sha256] of Object.entries(fonts)) {
+    const data = fs.readFileSync(path.join(output, `fonts/${family}-regular.woff2`));
+    assert.equal(createHash('sha256').update(data).digest('hex'), sha256, family);
+    const license = read(output, `fonts/${family}.LICENSE.txt`);
+    assert.match(license, /Copyright/);
+    assert.match(license, /SIL OPEN FONT LICENSE Version 1\.1/);
+  }
 });
 
 test('primary navigation only links home and keeps the blog cross-link in the body', () => {
