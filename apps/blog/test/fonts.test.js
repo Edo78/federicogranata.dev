@@ -3,8 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const manifest = require("../vendor/fonts.json");
-const directory = path.join(__dirname, "../src/public/fonts");
+const core = path.dirname(require.resolve("@federicogranata/core"));
+const manifest = require(path.join(core, "fonts-manifest.json"));
+const directory = path.join(core, "fonts");
 
 test("self-hosted font files retain their recorded bytes and distribution licenses", () => {
   const declared = Object.keys(manifest.sha256).sort();

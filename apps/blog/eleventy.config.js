@@ -11,6 +11,9 @@ module.exports = function (eleventyConfig) {
   const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
   eleventyConfig.addPlugin(corePlugin, { settings });
   configureBlog(eleventyConfig, settings);
+  eleventyConfig.addGlobalData('siteShell', {
+    icons: true, feed: true, social: true, profileUrl: '/about-me/', scripts: ['/js/site.js'],
+  });
 
   eleventyConfig.addPassthroughCopy({ 'src/public': '/' });
   eleventyConfig.addPassthroughCopy({ 'src/assets/files': '/files' });

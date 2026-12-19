@@ -5,26 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   {% include "partials/seo.njk" %}
+  {% if siteShell.icons %}
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  {% endif %}
+  {% if siteShell.social %}
   <link rel="me" href="{{ settings.site.author.social.mastodon | safeUrl }}">
   <link rel="me" href="{{ fediverse.botProfile | safeUrl }}">
+  {% endif %}
   <link rel="preload" as="font" type="font/woff2" href="/fonts/newsreader-600.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-sans-regular.woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  {% if siteShell.feed %}
   <link rel="alternate" type="application/atom+xml" title="{{ settings.site.title }}" href="/feed.xml">
   {% if categorySlug %}
   <link rel="alternate" type="application/atom+xml" title="{{ categoryName }}" href="/{{ categorySlug }}/feed.xml">
   {% endif %}
+  {% endif %}
 </head>
 <body class="bg-bg text-text min-h-screen flex flex-col antialiased">
-  {% set navigation = settings.categories | navigationItems %}
+  {% set navigation = settings.categories | navigationItems(collections) %}
   <a href="#main-content" class="skip-link">Vai al contenuto</a>
 
   <header class="site-header">
     <nav class="site-nav max-w-6xl mx-auto px-4" aria-label="Navigazione principale">
       <a href="/" class="brand-link min-w-0">
-        <span class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</span>
+        {% if settings.site.author.name %}<span class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</span>{% endif %}
         <span class="brand-title display-title text-2xl sm:text-3xl text-text-strong">{{ settings.site.title }}</span>
       </a>
 
@@ -63,22 +69,27 @@
   <footer class="site-footer">
     <div class="max-w-6xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-3 max-w-2xl">
-        <p class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</p>
+         {% if settings.site.author.name %}<p class="meta-line">{{ settings.site.author.name }}{% if settings.site.author.alternateName %} ({{ settings.site.author.alternateName }}){% endif %}</p>{% endif %}
         <p class="display-title text-xl sm:text-2xl text-text-strong">{{ settings.site.title }}</p>
         <p class="text-sm leading-relaxed text-text-soft">{{ settings.site.description }}</p>
-        <p class="text-sm leading-relaxed text-text-soft">Aggiornamenti via <a href="/feed.xml" class="text-link">Atom</a>, senza algoritmi.</p>
+         {% if siteShell.feed %}<p class="text-sm leading-relaxed text-text-soft">Aggiornamenti via <a href="/feed.xml" class="text-link">Atom</a>, senza algoritmi.</p>{% endif %}
       </div>
 
-      <div class="flex flex-wrap gap-3 text-sm">
+       {% if siteShell.social or siteShell.profileUrl %}
+       <div class="flex flex-wrap gap-3 text-sm">
+         {% if siteShell.social %}
         <a href="{{ settings.site.author.social.github | safeUrl }}" class="nav-link">GitHub</a>
         <a href="{{ settings.site.author.social.mastodon | safeUrl }}" class="nav-link" rel="me">Mastodon</a>
         {% if settings.site.author.social.linkedin %}<a href="{{ settings.site.author.social.linkedin | safeUrl }}" class="nav-link" rel="me">LinkedIn</a>{% endif %}
-        <a href="/about-me/" class="nav-link">Chi sono</a>
-      </div>
+         {% endif %}
+         {% if siteShell.profileUrl %}<a href="{{ siteShell.profileUrl | safeUrl }}" class="nav-link">Chi sono</a>{% endif %}
+       </div>
+       {% endif %}
     </div>
   </footer>
 
-  <script src="/js/site.js" defer></script>
+  {% for script in siteShell.scripts %}<script src="{{ script }}" defer></script>{% endfor %}
+  {% if siteShell.homeScript and page.url == '/' %}<script defer src="{{ siteShell.homeScript }}"></script>{% endif %}
 
   {% if env.GOATCOUNTER_ENABLED %}
   {% if page.url == "/404.html" %}

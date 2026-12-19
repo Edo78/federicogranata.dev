@@ -24,31 +24,30 @@ test('the apex homepage renders the migrated profile and its own SEO metadata', 
   assert.equal(html.match(/<h1\b/g)?.length, 1);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main);
-  assert.match(main, /<h1>Chi sono<\/h1>/);
+  assert.match(main, /<h1\b[^>]*>Chi sono<\/h1>/);
   assert.match(main, /<p>Mi occupo di sviluppo software da oltre venticinque anni/);
   assert.match(main, /<img[^>]+src="\/img\/federico-granata.jpg"[^>]+alt="Foto di Federico Granata"/);
   assert.ok(fs.statSync(path.join(output, 'img/federico-granata.jpg')).size > 0);
   assert.match(main, /Senior Backend Developer e autore/);
-  assert.match(main, /<h2>Di cosa mi occupo<\/h2>/);
-  assert.match(main, /<h2>Profili e contatti<\/h2>/);
+  assert.match(main, /<h2\b[^>]*>Di cosa mi occupo<\/h2>/);
+  assert.match(main, /<h2\b[^>]*>Profili e contatti<\/h2>/);
   assert.match(main, /<h3\b[^>]*>KOReader Sync per Obsidian<\/h3>/);
   assert.ok(hrefs(main).includes('https://github.com/Edo78/obsidian-koreader-sync'));
 });
 
-test('homepage links the compiled personal theme without blog-only selectors', () => {
+test('homepage uses the shared site shell and profile styles', () => {
   const html = read(output);
   assert.match(html, /<link rel="stylesheet" href="\/css\/style\.css">/);
-  for (const [tag, hook] of [['main', 'page-shell'], ['header', 'article-header'], ['div', 'prose']]) {
-    assert.match(html, new RegExp(`<${tag} class="${hook}">`));
-  }
+  assert.match(html, /<main id="main-content"[^>]*>\s*<article class="page-shell">/);
+  assert.match(html, /<header class="article-header profile-header-with-photo" data-author-profile>/);
   const css = read(output, 'css/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [token, value] of Object.entries({ bg: '#0d0c10', text: '#e3ddd3', 'accent-strong': '#a9c4df' })) {
     assert.ok(css.includes(`--color-${token}:${value}`));
     assert.ok(css.includes(`var(--color-${token})`));
   }
-  const selectors = [...css.matchAll(/(?:^|(?<=[{}]))\s*([^{}]+?)(?=\{)/g)]
-    .map(match => match[1]).filter(selector => !selector.startsWith('@')).join('\n');
-  assert.doesNotMatch(selectors, /\.(?:post|article-shell|category|pagination|pinned|badge|archive|token|language-|highlight|prism)[\w-]*/);
+  assert.match(css, /\.profile-header-with-photo\{/);
+  assert.match(css, /\.prose\{/);
+  assert.match(css, /radial-gradient\(/);
 });
 
 test('the published regular fonts match their recorded bytes and include their licenses', () => {
@@ -69,8 +68,8 @@ test('primary navigation only links home and keeps the blog cross-link in the bo
   const html = read(output);
   const nav = [...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
   assert.equal(nav.length, 1);
-  assert.deepEqual(hrefs(nav[0][1]), ['/']);
-  assert.match(nav[0][1], /<a href="\/" aria-current="page">Chi sono<\/a>/);
+  assert.deepEqual([...new Set(hrefs(nav[0][1]))], ['/']);
+  assert.match(nav[0][1], /<a href="\/"[^>]* aria-current="page">Chi sono<\/a>/);
   assert.ok(hrefs(html.replace(nav[0][0], '')).includes('https://blog.federicogranata.dev/'));
   assert.doesNotMatch(html, /application\/(?:atom|rss)\+xml|\/feed\.xml/);
   for (const route of ['index', 'about-me', 'categories', 'tecnologia', 'narrativa', 'opinioni', 'feed.xml']) {
@@ -105,10 +104,10 @@ test('directory defaults emit a new slug and include it with the root override i
 
   const built = buildFixture(dir, 'production');
   const sibling = read(built, 'progetti/index.html');
-  assert.match(sibling, /<h1>Progetti<\/h1>/);
+  assert.match(sibling, /<h1\b[^>]*>Progetti<\/h1>/);
   assert.match(sibling, /<p>Una pagina di prova\.<\/p>/);
   assert.doesNotMatch(sibling, /aria-current="page"/);
-  assert.match(read(built), /<h1>Chi sono<\/h1>/);
+  assert.match(read(built), /<h1\b[^>]*>Chi sono<\/h1>/);
   assert.ok(!fs.existsSync(path.join(built, 'index/index.html')));
   assert.deepEqual(read(built, 'collections-check/index.html').trim().split(/\s+/).sort(), ['/', '/progetti/']);
   assert.ok(!fs.existsSync(path.join(output, 'collections-check')));

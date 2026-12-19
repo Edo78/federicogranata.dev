@@ -11,7 +11,13 @@
     {% if person.jobTitle %}<p class="meta-line mt-3">{{ person.jobTitle }}</p>{% endif %}
   </div>
   <div class="profile-intro">
-    {% if person.description %}<p class="lead-text mt-5{% if not person.image %} max-w-2xl{% endif %} text-text-soft">{{ person.description }}</p>{% endif %}
+    {% if person.description %}
+      {% if markdownBiography %}
+        <div class="lead-text mt-5{% if not person.image %} max-w-2xl{% endif %} text-text-soft space-y-4">{{ person.description | markdownify | safe }}</div>
+      {% else %}
+        <p class="lead-text mt-5{% if not person.image %} max-w-2xl{% endif %} text-text-soft">{{ person.description }}</p>
+      {% endif %}
+    {% endif %}
   </div>
 </header>
 {% if person.knowsAbout | length %}

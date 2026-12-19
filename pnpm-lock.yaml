@@ -28,9 +28,6 @@ importers:
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.5
-      '@tailwindcss/typography':
-        specifier: ^0.5.20
-        version: 0.5.20(tailwindcss@4.3.5)
       concurrently:
         specifier: ^9.2.5
         version: 9.2.5
@@ -56,7 +53,6 @@ importers:
       '@11ty/eleventy':
         specifier: 3.1.6
         version: 3.1.6
-
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.5
@@ -81,6 +77,9 @@ importers:
       '@11ty/eleventy-plugin-syntaxhighlight':
         specifier: ^5.0.2
         version: 5.0.2
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
       js-yaml:
         specifier: 4.3.2
         version: 4.3.2
@@ -90,6 +89,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
 
 packages:
 

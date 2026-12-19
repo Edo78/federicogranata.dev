@@ -9,6 +9,7 @@ const createSchema = require('./helpers/schema');
 const createImageRenderer = require('./helpers/image');
 
 module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
+  eleventyConfig.addPassthroughCopy({ [path.join(__dirname, 'fonts')]: '/fonts' });
   eleventyConfig.addPlugin(syntaxHighlight);
   eleventyConfig.addPlugin(pluginRss);
 
@@ -77,7 +78,7 @@ module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
 
   // Virtual template paths are relative to Eleventy's input directory.
   const templates = {
-    layouts: ['base', 'post', 'page'],
+    layouts: ['base', 'post', 'page', 'personal'],
     partials: ['author-profile', 'author-sig', 'empty-state', 'hero', 'jsonld',
       'mastodon-comments', 'pagination', 'pinned', 'seo', 'topics'],
   };
