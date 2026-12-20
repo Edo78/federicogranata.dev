@@ -52,7 +52,6 @@ module.exports = function (eleventyConfig) {
     }
     return [...contacts.values()];
   });
-  eleventyConfig.addGlobalData('siteShell', { homeScript: '/js/identity.js' });
   eleventyConfig.addGlobalData('env.INDEXING_ALLOWED', process.env.CONTEXT === 'production');
   eleventyConfig.setNunjucksEnvironmentOptions({ autoescape: true });
   if (fs.existsSync(path.join(__dirname, 'src/public'))) {
