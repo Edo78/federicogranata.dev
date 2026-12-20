@@ -1,0 +1,26 @@
+---
+layout: layouts/base.njk
+---
+<article class="page-shell">
+  {% if profile %}
+    {% set person = profile | personalProfile %}
+    {% set markdownBiography = true %}
+    {% include "partials/author-profile.njk" %}
+  {% else %}
+    <h1 class="display-title mb-8 text-4xl sm:text-5xl lg:text-6xl text-text-strong">{{ title }}</h1>
+  {% endif %}
+
+  <div class="prose prose-lg mt-10 max-w-none">
+    {{ content | safe }}
+  </div>
+
+  {% if profile %}
+    {% set contacts = profile | profileContacts %}
+    {% if contacts | length %}
+    <section class="profile-contacts prose prose-lg mt-8 max-w-none" aria-labelledby="profile-contacts-title">
+      <h2 id="profile-contacts-title">Profili e contatti</h2>
+      <ul>{% for contact in contacts %}<li><a href="{{ contact.href }}"{% if contact.rel %} rel="{{ contact.rel }}"{% endif %}>{{ contact.label }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  {% endif %}
+</article>
