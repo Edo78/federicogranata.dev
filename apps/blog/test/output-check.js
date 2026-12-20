@@ -5,25 +5,27 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
-test("the published profile and every article share one canonical structured author", () => {
+test("the blog no longer publishes a profile page and articles preserve the existing Person identity", () => {
   const schemaFrom = html => {
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     assert.equal(scripts.length, 1);
     return JSON.parse(scripts[0][1]);
   };
-  const profileHtml = fs.readFileSync(path.join(OUTPUT_DIR, "about-me/index.html"), "utf8");
-  const profile = schemaFrom(profileHtml);
+  assert.ok(!fs.existsSync(path.join(OUTPUT_DIR, "about-me/index.html")));
+  assert.doesNotMatch(fs.readFileSync(path.join(OUTPUT_DIR, "sitemap.xml"), "utf8"), /\/about-me\//);
   const manifest = JSON.parse(fs.readFileSync(path.join(OUTPUT_DIR, "mastodon-posts.json"), "utf8"));
   const settings = require("../src/_data/settings.json");
-  assert.equal(profile["@type"], "ProfilePage");
-  assert.equal(profile.mainEntity["@id"], `${profile.url}#person`);
-  assert.equal(profile.url, profileHtml.match(/<link rel="canonical" href="([^"]+)"/)[1]);
+  let author;
   for (const post of manifest.posts) {
     const file = path.join(OUTPUT_DIR, decodeURIComponent(new URL(post.url).pathname), "index.html");
     const html = fs.readFileSync(file, "utf8");
     const article = schemaFrom(html);
     assert.equal(article["@type"], "BlogPosting", `${file} must describe a blog article`);
-    assert.deepEqual(article.author, profile.mainEntity);
+    assert.equal(article.author["@type"], "Person");
+    assert.equal(article.author["@id"], new URL("/about-me/#person", settings.site.url).href);
+    assert.equal(article.author.name, settings.site.author.name);
+    author ??= article.author;
+    assert.deepEqual(article.author, author);
     assert.equal(article.url, html.match(/<link rel="canonical" href="([^"]+)"/)[1]);
     assert.deepEqual(article.mainEntityOfPage, { "@type": "WebPage", "@id": article.url });
     const category = settings.categories.find(item => new URL(post.url).pathname.startsWith(`/${item.slug}/`));
@@ -220,6 +222,8 @@ test("internal page assets and links resolve", () => {
     const references = html.matchAll(/\b(?:href|src)="(\/[^"?#]*)/g);
     for (const match of references) {
       const assetPath = decodeURIComponent(match[1]);
+      // These routes are handled at the edge; deployment-check.py verifies both rules.
+      if (assetPath === "/about-me/" || assetPath === "/about-me") continue;
       const relativePath = assetPath.endsWith("/") ? `${assetPath}index.html` : assetPath;
       const resolvedPath = path.resolve(OUTPUT_DIR, `.${relativePath}`);
       assert.ok(resolvedPath.startsWith(`${OUTPUT_DIR}${path.sep}`), `${file} references a path outside the output directory: ${match[1]}`);

@@ -57,22 +57,11 @@ function structuredData(html) {
   return JSON.parse(scripts[0][1]);
 }
 
-test("the canonical about page identifies its author as the ProfilePage main entity", t => {
-  const site = buildFixture(t);
-  const schema = structuredData(site.html("about-me/index.html"));
-  const url = new URL("/about-me/", site.settings.site.url).href;
-  assert.equal(schema["@context"], "https://schema.org");
-  assert.equal(schema["@type"], "ProfilePage");
-  assert.equal(schema.url, url);
-  assert.equal(schema.mainEntity["@type"], "Person");
-  assert.equal(schema.mainEntity["@id"], `${url}#person`);
-  assert.equal(schema.mainEntity.url, url);
-  assert.equal(schema.mainEntity.name, site.settings.site.author.name);
-});
-
 test("all article formats publish BlogPosting metadata with the same canonical Person identity", t => {
   const site = buildFixture(t);
-  const person = structuredData(site.html("about-me/index.html")).mainEntity;
+  const person = structuredData(site.html("tecnologia/technical-note/index.html")).author;
+  assert.equal(person["@type"], "Person");
+  assert.equal(person["@id"], new URL("/about-me/#person", site.settings.site.url).href);
   for (const file of ["tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
     const html = site.html(file);
     const schema = structuredData(html);
@@ -119,7 +108,7 @@ test("preview contexts are noindex while production public pages remain indexabl
   for (const context of ["deploy-preview", "branch-deploy", "production"]) {
     const site = buildFixture(t, () => {}, { context });
     const preview = context !== "production";
-    for (const file of ["index.html", "about-me/index.html", "tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
+    for (const file of ["index.html", "tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
       const meta = site.html(file).match(/<meta name="robots" content="([^"]+)"/);
       assert.equal(Boolean(meta?.[1].includes("noindex")), preview, `${context}: ${file}`);
     }
@@ -132,7 +121,7 @@ test("preview contexts are noindex while production public pages remain indexabl
   }
 });
 
-test("CMS author settings drive visible profile details and deduplicated personal identity links", t => {
+test("CMS author settings drive article author metadata and deduplicated personal identity links", t => {
   const site = buildFixture(t, ({ settings }) => {
     Object.assign(settings.site.author, {
       name: "Autore di prova", alternateName: "Alias di prova", description: "Una biografia gestita nel CMS.",
@@ -140,21 +129,16 @@ test("CMS author settings drive visible profile details and deduplicated persona
       sameAs: [settings.site.author.social.github, "https://professional.example/person/"],
     });
   });
-  const html = site.html("about-me/index.html");
-  const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
-  const person = structuredData(html).mainEntity;
+  const person = structuredData(site.html("tecnologia/technical-note/index.html")).author;
   for (const field of ["name", "alternateName", "description", "jobTitle"]) {
     assert.equal(person[field], site.settings.site.author[field]);
-    assert.ok(visibleHtml.includes(person[field]), `${field} must also be visible`);
   }
   assert.deepEqual(person.knowsAbout, ["Competenza dichiarata"]);
-  assert.ok(visibleHtml.includes(person.knowsAbout[0]));
   assert.deepEqual(person.sameAs, [
     ...Object.values(site.settings.site.author.social),
     "https://professional.example/person/",
   ]);
   assert.ok(!person.sameAs.includes("https://mastodon.uno/@edo_e_le_sue_farneticazioni"));
-  for (const url of person.sameAs) assert.ok(visibleHtml.includes(`href="${url}"`));
   const yaml = require("js-yaml");
   const config = yaml.load(site.html("admin/config.yml"));
   const fields = config.collections.find(collection => collection.name === "settings").files[0].fields
@@ -170,8 +154,8 @@ test("LinkedIn is an optional Social field and appears once in the shared Person
     settings.site.author.social.linkedin = linkedin;
     settings.site.author.sameAs = [linkedin, "https://professional.example/person/"];
   });
-  const html = site.html("about-me/index.html");
-  const person = structuredData(html).mainEntity;
+  const html = site.html("tecnologia/technical-note/index.html");
+  const person = structuredData(html).author;
   assert.equal(person.sameAs.filter(url => url === linkedin).length, 1);
   assert.ok(person.sameAs.includes(site.settings.site.author.social.github));
   assert.ok(person.sameAs.includes(site.settings.site.author.social.mastodon));
@@ -195,7 +179,7 @@ test("author and article text is safely serialized without changing values or br
     const content = fs.readFileSync(file, "utf8");
     fs.writeFileSync(file, content.replace("title: technical-note", `title: ${JSON.stringify(text)}`));
   });
-  for (const file of ["about-me/index.html", "tecnologia/technical-note/index.html"]) {
+  for (const file of ["tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
     const html = site.html(file);
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
     assert.ok(!raw.includes("<"), "JSON-LD must escape every HTML opening delimiter");
@@ -204,27 +188,19 @@ test("author and article text is safely serialized without changing values or br
     assert.equal(person.name, text);
     assert.equal(person.description, text);
     assert.deepEqual(person.knowsAbout, [text]);
-    if (schema.headline) assert.equal(schema.headline, text);
+    assert.equal(schema.headline, file.includes("technical-note") ? text : "short-story");
     assert.ok(!html.includes("<script>alert(1)</script>"));
   }
 });
 
-test("an optional uploaded portrait is shown and identifies the same image in Person JSON-LD", t => {
+test("an optional uploaded portrait identifies the same image in each article's Person JSON-LD", t => {
   const site = buildFixture(t, ({ settings, workspace }) => {
     settings.site.author.image = "/img/profile-test.svg?version=1";
     fs.writeFileSync(path.join(workspace, "src/assets/images/profile-test.svg"),
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400"><rect width="320" height="400" fill="#a9c4df"/></svg>');
   });
-  const html = site.html("about-me/index.html");
-  const person = structuredData(html).mainEntity;
+  const person = structuredData(site.html("tecnologia/technical-note/index.html")).author;
   assert.equal(person.image, new URL(site.settings.site.author.image, site.settings.site.url).href);
-  const photo = html.match(/<img\b[^>]*data-author-photo[^>]*>/);
-  assert.ok(photo, "the profile must show its configured portrait");
-  assert.ok(html.indexOf("data-author-photo") < html.indexOf('class="profile-intro"'),
-    "the portrait must precede the profile text in the reading order for narrow layouts");
-  const src = photo[0].match(/src="([^"]+)"/)[1];
-  assert.equal(new URL(src, site.settings.site.url).href, person.image);
-  assert.ok(photo[0].includes(`alt="Foto di ${person.name}"`));
   for (const file of ["tecnologia/technical-note/index.html", "narrativa/short-story/index.html"]) {
     const author = structuredData(site.html(file)).author;
     assert.equal(author["@id"], person["@id"]);
@@ -243,13 +219,13 @@ test("an optional uploaded portrait is shown and identifies the same image in Pe
   assert.equal(field.choose_url, false);
 });
 
-test("legacy author settings without optional details emit no invented properties or portrait space", t => {
+test("legacy author settings without optional details emit no invented properties", t => {
   const site = buildFixture(t, ({ settings }) => {
     const { name, email, social } = settings.site.author;
     settings.site.author = { name, email, social };
   });
-  const html = site.html("about-me/index.html");
-  const person = structuredData(html).mainEntity;
+  const html = site.html("tecnologia/technical-note/index.html");
+  const person = structuredData(html).author;
   for (const field of ["alternateName", "description", "jobTitle", "knowsAbout", "image"]) {
     assert.ok(!Object.hasOwn(person, field), `missing ${field} must be omitted`);
   }

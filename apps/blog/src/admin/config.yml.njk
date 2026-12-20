@@ -103,7 +103,7 @@ collections:
     create: true
     fields:
       - { label: "Titolo", name: "title", widget: "string" }
-      - { label: "Descrizione", name: "description", widget: "text", required: false, hint: "Per Chi sono, la descrizione viene dalle impostazioni dell'autore." }
+      - { label: "Descrizione", name: "description", widget: "text", required: false }
       - { label: "Pubblicata", name: "published", widget: "boolean", default: false }
       - { label: "Contenuto", name: "body", widget: "markdown" }
 
@@ -136,7 +136,7 @@ collections:
                     name: "image"
                     widget: "image"
                     required: false
-                    hint: "Facoltativa. Viene mostrata in Chi sono e utilizzata nei dati strutturati della persona. Nessuna immagine predefinita."
+                    hint: "Facoltativa. Viene utilizzata nei dati strutturati dell'autore degli articoli. Nessuna immagine predefinita."
                     media_folder: "/apps/blog/src/assets/images"
                     public_folder: "/img"
                     choose_url: false

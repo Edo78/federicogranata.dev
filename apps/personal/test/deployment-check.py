@@ -68,7 +68,7 @@ class DeploymentTests(unittest.TestCase):
             "cms-media-attachments": {"environment": {"CMS_GITHUB_BRANCH": "cms-media-attachments"}},
         })
 
-    def test_readiness_preserves_only_existing_blog_redirects(self):
+    def test_blog_about_routes_redirect_before_the_catch_all(self):
         legacy = (
             ("lalba-di-una-nuova-era", "opinioni"),
             ("scrivo-non-solo-post", "narrativa"),
@@ -78,6 +78,8 @@ class DeploymentTests(unittest.TestCase):
         )
         self.assertEqual(self.blog["redirects"], [
             *(redirect(f"/{slug}/", f"/{category}/{slug}/") for slug, category in legacy),
+            redirect("/about-me/", APEX, force=True),
+            redirect("/about-me", APEX, force=True),
             redirect("/*", "/404.html", 404),
         ])
 

@@ -100,30 +100,28 @@ dagli archivi e dai feed del sito.
 
 In **Impostazioni → Impostazioni Sito → Sito → Autore** si gestiscono nome e
 cognome, pseudonimo, biografia, professione, competenze e fotografia facoltativa.
-La pagina **Chi sono**, la firma degli articoli e i dati strutturati riutilizzano
+La firma degli articoli e i dati strutturati del blog riutilizzano
 questi campi. La biografia e le competenze già pubblicate sono state trasferite
 qui; il resto della pagina personale resta modificabile nella raccolta Pagine.
-La descrizione SEO di Chi sono viene calcolata dalla biografia dell'autore.
+«Chi sono» si modifica nel CMS del sito personale, sotto **Homepage → Chi sono**.
+Il blog mantiene i link a `/about-me/`, che risponde con un 301 verso
+`https://federicogranata.dev/` dopo il rilascio del nuovo sito.
 
 I campi **Social** sono la fonte dei link GitHub, Mastodon e LinkedIn; quest'ultimo
 è facoltativo.
 **Altri profili personali e professionali** permette di aggiungere altri URL per
-`sameAs`, senza ripetere quelli già configurati. I link vengono deduplicati e
-mostrati anche nella pagina personale. L'account bot del blog è un collegamento
+`sameAs`, senza ripetere quelli già configurati. I link vengono deduplicati nei
+dati strutturati degli articoli. L'account bot del blog è un collegamento
 di verifica separato e non viene aggiunto all'identità `Person` dell'autore.
 
 La **Fotografia dell'autore** usa la libreria immagini esistente: il file viene
 salvato in `apps/blog/src/assets/images`, il campo contiene il suo URL `/img/...`. Si può
 caricare una sola immagine locale; non servono campi separati per HTML e JSON-LD.
-Il ritratto appare nella pagina personale e `Person.image` contiene l'URL
-canonico assoluto dello stesso file. Lasciando il campo vuoto non vengono
-generati immagine, figura o spazio riservato; la proprietà `image` viene omessa.
-Su schermi ampi il testo scorre a sinistra del ritratto e prosegue sotto di esso;
-su schermi stretti si mostrano titolo, nome e professione, poi la fotografia e
-infine la biografia.
+`Person.image` contiene l'URL assoluto del ritratto configurato per il blog.
+Lasciando il campo vuoto, la proprietà viene omessa.
 
-Il build genera un `ProfilePage` per `/about-me/` con `mainEntity: Person` e un
-`BlogPosting` per ogni articolo, indipendentemente dal suo formato editoriale.
+Il build genera un `BlogPosting` per ogni articolo, indipendentemente dal suo
+formato editoriale.
 I campi storici Schema di categorie e formati sono conservati per compatibilità,
 ma non cambiano più il tipo dei post. Gli articoli e il profilo condividono
 l'identificativo canonico `https://blog.federicogranata.dev/about-me/#person`.
