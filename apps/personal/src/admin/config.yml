@@ -1,6 +1,11 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: Edo78/federicogranata.dev
   branch: main
+  auth_scope: public_repo
+  base_url: https://api.netlify.com
+  auth_endpoint: auth
+  site_domain: federicogranata-dev.netlify.app
 
 media_folder: apps/personal/src/assets/images
 public_folder: /img

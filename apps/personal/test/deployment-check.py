@@ -22,7 +22,6 @@ WWW = "https://www.federicogranata.dev/"
 ABOUT = BLOG + "about-me/"
 SLASHLESS = BLOG + "about-me"
 DECAP = "https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js"
-IDENTITY = "https://cdn.jsdelivr.net/npm/netlify-identity-widget@1.9.2/build/netlify-identity-widget.js"
 COMMON = ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".nvmrc", "netlify.toml")
 REFS = ("CACHED_COMMIT_REF", "COMMIT_REF")
 ENVIRONMENT = {"NODE_VERSION": "22", "NETLIFY_USE_PNPM": "true", "PNPM_VERSION": "11.1.3"}
@@ -112,8 +111,9 @@ class DeploymentTests(unittest.TestCase):
                         self.assertEqual(directives["script-src"], "'self'")
                         self.assertEqual(directives["style-src"], "'self'")
                     elif site == "personal":
-                        self.assertEqual(directives["script-src"].split(), ["'self'", "'unsafe-eval'", IDENTITY, DECAP])
-                        self.assertEqual(directives["connect-src"], "'self' blob:")
+                        self.assertEqual(directives["script-src"].split(), ["'self'", "'unsafe-eval'", DECAP])
+                        self.assertEqual(directives["connect-src"],
+                                         "'self' blob: https://api.netlify.com https://api.github.com https://raw.githubusercontent.com")
                     if site == "blog":
                         self.assertEqual(directives["font-src"], "'self'")
                         self.assertEqual(directives["base-uri"], "'self'")

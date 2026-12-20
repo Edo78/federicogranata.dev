@@ -28,13 +28,12 @@ git --no-replace-objects diff --quiet --no-ext-diff --no-renames "$old" "$new" -
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     X-Frame-Options = "DENY"
 
-# The apex callback only uses local JS. The pinned widget and Decap load here;
-# Identity and Git Gateway use same-origin endpoints over HTTPS.
+# Decap uses Netlify's OAuth popup and writes through the GitHub API.
 # Decap uses AJV, inline styles, and temporary blob media in the editor.
 [[headers]]
   for = "/admin/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.jsdelivr.net/npm/netlify-identity-widget@1.9.2/build/netlify-identity-widget.js https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://raw.githubusercontent.com https://avatars.githubusercontent.com; connect-src 'self' blob: https://api.netlify.com https://api.github.com https://raw.githubusercontent.com; object-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
