@@ -5,7 +5,7 @@ profile:
   name: Federico Granata
   alternateName: Edo
   description: >-
-    Mi occupo di sviluppo software da oltre un quarto di secolo, con particolare
+    Mi occupo di sviluppo software da oltre venticinque anni, con particolare
     attenzione alle architetture backend, alla progettazione di API e
     all'integrazione tra sistemi. Credo nella semplicità architetturale, nella
     qualità del codice e nello sviluppo guidato dai test.
