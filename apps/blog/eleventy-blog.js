@@ -256,7 +256,7 @@ module.exports = function configureBlog(eleventyConfig, settings) {
     const category = settings.categories.find(cat => cat.slug === post.data.category);
     const tags = (post.data.tags || []).filter(tag => tag !== "post");
     const cover = post.data.cover
-      ? await renderImage(post.data.cover, "", "thumbnail")
+      ? await renderImage(post.data.cover, post.data.coverAlt || "", "thumbnail")
       : "";
     const escape = value => String(value || "")
       .replaceAll("&", "&amp;")
