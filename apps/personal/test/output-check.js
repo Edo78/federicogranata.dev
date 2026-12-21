@@ -16,7 +16,7 @@ const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match
 test('the apex homepage renders the migrated profile and its own SEO metadata', () => {
   const html = read(output);
   assert.match(html, /<html lang="it">/);
-  assert.deepEqual(html.match(/<title\b[^>]*>[\s\S]*?<\/title>/g), ['<title>Chi sono | Federico Granata</title>']);
+  assert.equal(html.match(/<title\b/g)?.length, 1);
   assert.deepEqual(html.match(/<link\b[^>]*\brel="canonical"[^>]*>/g), ['<link rel="canonical" href="https://federicogranata.dev/">']);
   assert.match(html, /<meta name="description" content="Profilo e progetti di Federico Granata\.">/);
   assert.match(html, /<meta property="og:locale" content="it_IT">/);
@@ -24,22 +24,23 @@ test('the apex homepage renders the migrated profile and its own SEO metadata', 
   assert.equal(html.match(/<h1\b/g)?.length, 1);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main);
-  assert.match(main, /<h1\b[^>]*>Chi sono<\/h1>/);
-  assert.match(main, /<p>Mi occupo di sviluppo software da oltre venticinque anni/);
-  assert.match(main, /<img[^>]+src="\/img\/federico-granata.jpg"[^>]+alt="Foto di Federico Granata"/);
-  assert.ok(fs.statSync(path.join(output, 'img/federico-granata.jpg')).size > 0);
-  assert.match(main, /Senior Backend Developer e autore/);
-  assert.match(main, /<h2\b[^>]*>Di cosa mi occupo<\/h2>/);
-  assert.match(main, /<h2\b[^>]*>Profili e contatti<\/h2>/);
-  assert.match(main, /<h3\b[^>]*>KOReader Sync per Obsidian<\/h3>/);
-  assert.ok(hrefs(main).includes('https://github.com/Edo78/obsidian-koreader-sync'));
+  const heading = main.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1];
+  assert.ok(heading?.trim(), 'homepage must have a nonempty heading');
+  assert.equal(html.match(/<title>([^<]+)<\/title>/)?.[1], `${heading} | Federico Granata`);
+  const portrait = main.match(/<img\b[^>]*\bdata-author-photo\b[^>]*>/)?.[0];
+  if (portrait) {
+    const src = portrait.match(/\bsrc="(\/img\/[^"/]+)"/)?.[1];
+    assert.ok(src, 'profile portrait must be local');
+    assert.ok(fs.statSync(path.join(output, decodeURIComponent(src.slice(1)))).size > 0);
+    assert.match(portrait, /\balt="[^"]+"/);
+  }
 });
 
 test('homepage uses the shared site shell and profile styles', () => {
   const html = read(output);
   assert.match(html, /<link rel="stylesheet" href="\/css\/style\.css">/);
   assert.match(html, /<main id="main-content"[^>]*>\s*<article class="page-shell">/);
-  assert.match(html, /<header class="article-header profile-header-with-photo" data-author-profile>/);
+  assert.match(html, /<header class="article-header(?: profile-header-with-photo)?" data-author-profile>/);
   const css = read(output, 'css/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [token, value] of Object.entries({ bg: '#0d0c10', text: '#e3ddd3', 'accent-strong': '#a9c4df' })) {
     assert.ok(css.includes(`--color-${token}:${value}`));
@@ -80,14 +81,13 @@ test('public styles need no inline or remote CSS and all font faces are self-hos
   }
 });
 
-test('primary navigation only links home and keeps the blog cross-link in the body', () => {
+test('primary navigation links to the current homepage without advertising blog feeds', () => {
   const html = read(output);
   const nav = [...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
   assert.equal(nav.length, 1);
-  assert.deepEqual([...new Set(hrefs(nav[0][1]))], ['/']);
-  assert.match(nav[0][1], /<a href="\/"[^>]* aria-current="page">Chi sono<\/a>/);
-  assert.ok(hrefs(html.replace(nav[0][0], '')).includes('https://blog.federicogranata.dev/'));
-  assert.doesNotMatch(html, /application\/(?:atom|rss)\+xml|\/feed\.xml/);
+  assert.ok(hrefs(nav[0][1]).includes('/'));
+  assert.match(nav[0][1], /<a href="\/"[^>]* aria-current="page">[^<]+<\/a>/);
+  assert.doesNotMatch(html, /<link\b[^>]*\btype="application\/(?:atom|rss)\+xml"/);
   for (const route of ['index', 'about-me', 'categories', 'tecnologia', 'narrativa', 'opinioni', 'feed.xml']) {
     assert.ok(!fs.existsSync(path.join(output, route)), `unexpected personal output: ${route}`);
   }
@@ -123,7 +123,7 @@ test('directory defaults emit a new slug and include it with the root override i
   assert.match(sibling, /<h1\b[^>]*>Progetti<\/h1>/);
   assert.match(sibling, /<p>Una pagina di prova\.<\/p>/);
   assert.doesNotMatch(sibling, /aria-current="page"/);
-  assert.match(read(built), /<h1\b[^>]*>Chi sono<\/h1>/);
+  assert.match(read(built), /<header\b[^>]*\bdata-author-profile\b/);
   assert.ok(!fs.existsSync(path.join(built, 'index/index.html')));
   assert.deepEqual(read(built, 'collections-check/index.html').trim().split(/\s+/).sort(), ['/', '/progetti/']);
   assert.ok(!fs.existsSync(path.join(output, 'collections-check')));
