@@ -54,6 +54,7 @@ test('CMS-shaped profile, homepage and page changes render independently', t => 
   const original = read(entry);
   const originalFields = yaml.load(original.match(/^---\n([\s\S]*?)\n---\n/)[1]);
   const profile = structuredClone(originalFields.profile);
+  profile.description = 'Una nuova biografia con **testo aggiornato**.';
   profile.jobTitle = 'Ruolo aggiornato da CMS';
   profile.knowsAbout = ['Competenza aggiornata da CMS'];
   profile.social.github = 'https://example.org/nuovo-profilo';
@@ -80,6 +81,7 @@ test('CMS-shaped profile, homepage and page changes render independently', t => 
   const html = read(path.join(dir, '_site/index.html'));
   assert.match(html, /<h1\b[^>]*>Chi sono — prova<\/h1>/);
   assert.match(html, /<p>Una modifica isolata\.<\/p>/);
+  assert.match(html, /<p>Una nuova biografia con <strong>testo aggiornato<\/strong>\.<\/p>/);
   assert.match(html, /Ruolo aggiornato da CMS/);
   assert.match(html, /Competenza aggiornata da CMS/);
   assert.equal(html.match(/href="https:\/\/example\.org\/nuovo-profilo"/g)?.length, 1);
