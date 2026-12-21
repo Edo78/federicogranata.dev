@@ -250,3 +250,28 @@ test("editorial preview follows the draft status and current posts have no notic
   status = "evergreen";
   assert.equal(notices(preview.render()).length, 0);
 });
+
+test("preSave rejects a cover without alt text and passes with valid alt or no cover", async () => {
+  const { events } = loadEditor();
+  const makeEntry = (fields) => ({
+    entry: { get: key => key === "data" ? new Map(Object.entries(fields)) : undefined },
+  });
+
+  await assert.rejects(events.preSave(makeEntry({ cover: "/img/cover.jpg" })), /testo alternativo/i);
+  await assert.rejects(events.preSave(makeEntry({ cover: "/img/cover.jpg", coverAlt: "   " })), /testo alternativo/i);
+  await assert.doesNotReject(() => events.preSave(makeEntry({ cover: "/img/cover.jpg", coverAlt: "Una copertina" })));
+  await assert.doesNotReject(() => events.preSave(makeEntry({ coverAlt: "" })));
+});
+
+test("preSave rejects markdown body images without alt and accepts those with alt", async () => {
+  const { events } = loadEditor();
+  const makeEntry = (body) => ({
+    entry: { get: key => key === "data" ? new Map([["body", body]]) : undefined },
+  });
+
+  await assert.rejects(events.preSave(makeEntry("Testo\n\n![](img/foto.jpg)")), /testo alternativo/i);
+  await assert.rejects(events.preSave(makeEntry("![   ](img/foto.jpg)")), /testo alternativo/i);
+  await assert.doesNotReject(() => events.preSave(makeEntry("![Una didascalia](img/foto.jpg)")));
+  await assert.rejects(events.preSave(makeEntry("![][ref]\n\n[ref]: img/foto.jpg")), /testo alternativo/i);
+  await assert.doesNotReject(() => events.preSave(makeEntry("Paragrafo senza immagini.")));
+});

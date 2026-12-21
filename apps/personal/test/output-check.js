@@ -137,3 +137,27 @@ test('only production allows indexing, using separate temporary output directori
   assert.deepEqual(preview.match(/<meta\b[^>]*\bname="robots"[^>]*>/g), ['<meta name="robots" content="noindex, follow">']);
   assert.match(preview, /rel="canonical" href="https:\/\/federicogranata\.dev\/"/);
 });
+
+test("every generated img element carries an alt attribute", () => {
+  const output = path.join(__dirname, "..", "_site");
+  function walk(directory) {
+    const entries = fs.readdirSync(directory, { withFileTypes: true });
+    return entries.flatMap(entry => {
+      const full = path.join(directory, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+  }
+  const violations = [];
+  for (const file of walk(output)) {
+    if (!file.endsWith(".html")) continue;
+    const html = fs.readFileSync(file, "utf8");
+    const pattern = /<img\b([^>]*)>/gi;
+    let match;
+    while ((match = pattern.exec(html)) !== null) {
+      if (!/\balt\s*=/i.test(match[1])) {
+        violations.push(`${path.relative(output, file)}: ${match[0].slice(0, 100)}`);
+      }
+    }
+  }
+  assert.deepEqual(violations, [], "all img elements must carry an alt attribute");
+});
