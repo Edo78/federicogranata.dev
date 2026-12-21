@@ -4,8 +4,12 @@ permalink: /
 profile:
   name: Federico Granata
   alternateName: Edo
-  description: |-
-    Mi occupo di sviluppo software da oltre venticinque anni, con particolare attenzione alle architetture backend, alla progettazione di API e all'integrazione tra sistemi. Credo nella semplicità architetturale, nella qualità del codice e nello sviluppo guidato dai test.
+  description: >-
+    Mi occupo di sviluppo software da oltre un quarto di secolo, con particolare
+    attenzione alle architetture backend, alla progettazione di API e
+    all'integrazione tra sistemi. Credo nella semplicità architetturale, nella
+    qualità del codice e nello sviluppo guidato dai test.
+
 
     La mia curiosità per la tecnologia va oltre l'ambito professionale: sperimento con sistemi self-hosted, automazione domestica e stampa 3D. Scrivo di tecnologia, sviluppo software, narrativa e riflessioni personali, condividendo esperienze, conoscenze e punti di vista.
   jobTitle: Senior Backend Developer e autore
