@@ -9,7 +9,7 @@ new=$(git --no-replace-objects rev-parse --verify --end-of-options "${COMMIT_REF
 git --no-replace-objects merge-base --is-ancestor "$old" "$new" || exit 1
 git --no-replace-objects diff --quiet --no-ext-diff --no-renames "$old" "$new" -- \
   ':/apps/blog/' ':/packages/core/' ':/package.json' ':/pnpm-lock.yaml' \
-  ':/pnpm-workspace.yaml' ':/.nvmrc' ':/netlify.toml' || exit 1
+  ':/pnpm-workspace.yaml' ':/.nvmrc' ':/netlify.toml' ':/test/image-alt-check.js' || exit 1
 '''
 
 [build.environment]
