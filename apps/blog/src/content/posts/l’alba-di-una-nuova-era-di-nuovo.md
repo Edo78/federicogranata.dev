@@ -11,6 +11,7 @@ pinned: true
 status: current
 date: 2026-11-25T09:34:00.000+01:00
 cover: /img/dattiloscrivere-nel-cuore-dello-steampunk.png
+coverAlt: "Una macchina da scrivere verde su un banco di legno, circondata da ingranaggi, tubi di rame e server."
 ---
 Nel [primo articolo di questo blog](/opinioni/lalba-di-una-nuova-era/) annunciavo l’inizio di una nuova era. Era il febbraio del 2022 e scrivevo di aver finalmente deciso di «accontentarmi di un modo che funziona».
 

@@ -1,30 +1,19 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { assertImageAlternatives, imagesWithoutAlt } = require('../../../test/image-alt-check.js');
 
-const OUTPUT_DIR = path.join(__dirname, "..", "_site");
+test('rejects missing and blank alternatives without mistaking other attributes for alt', () => {
+  assert.deepEqual(imagesWithoutAlt(`
+    <img src="missing" data-alt="Not an alt attribute">
+    <img src="empty" alt="">
+    <img src="spaces" alt=' \t\n '>
+    <img src="entities" alt="&nbsp;&#32;">
+    <img src="valid" title="1 > 0" alt="Una collina">
+    <!-- <img src="comment"> -->
+  `), ['missing', 'empty', 'spaces', 'entities']);
+});
 
-function walk(directory) {
-  const entries = fs.readdirSync(directory, { withFileTypes: true });
-  return entries.flatMap(entry => {
-    const full = path.join(directory, entry.name);
-    return entry.isDirectory() ? walk(full) : [full];
-  });
-}
-
-test("every generated img element carries an alt attribute", () => {
-  const violations = [];
-  for (const file of walk(OUTPUT_DIR)) {
-    if (!file.endsWith(".html")) continue;
-    const html = fs.readFileSync(file, "utf8");
-    const pattern = /<img\b([^>]*)>/gi;
-    let match;
-    while ((match = pattern.exec(html)) !== null) {
-      if (!/\balt\s*=/i.test(match[1])) {
-        violations.push(`${path.relative(OUTPUT_DIR, file)}: ${match[0].slice(0, 100)}`);
-      }
-    }
-  }
-  assert.deepEqual(violations, [], "all img elements must carry an alt attribute");
+test('every generated blog image has nonblank alt text', () => {
+  assertImageAlternatives(path.join(__dirname, '../_site'));
 });

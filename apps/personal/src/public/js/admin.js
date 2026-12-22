@@ -15,11 +15,12 @@ CMS.registerEventListener({
   name: "preSave",
   handler: async ({ entry }) => {
     const data = entry.get("data");
-    for (const field of ["body", "description"]) {
-      const value = String(data.get(field) || "");
+    for (const field of [data.get("body"), data.getIn(["profile", "description"])]) {
+      const value = String(field || "");
       if (findMarkdownImagesWithoutAlt(value).length > 0) {
         throw new Error("Ogni immagine nel contenuto deve avere un testo alternativo significativo.");
       }
     }
+    return data;
   },
 });

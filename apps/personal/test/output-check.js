@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const { assertImageAlternatives } = require('../../../test/image-alt-check.js');
 
 const app = path.join(__dirname, '..');
 const output = path.join(app, '_site');
@@ -138,26 +139,6 @@ test('only production allows indexing, using separate temporary output directori
   assert.match(preview, /rel="canonical" href="https:\/\/federicogranata\.dev\/"/);
 });
 
-test("every generated img element carries an alt attribute", () => {
-  const output = path.join(__dirname, "..", "_site");
-  function walk(directory) {
-    const entries = fs.readdirSync(directory, { withFileTypes: true });
-    return entries.flatMap(entry => {
-      const full = path.join(directory, entry.name);
-      return entry.isDirectory() ? walk(full) : [full];
-    });
-  }
-  const violations = [];
-  for (const file of walk(output)) {
-    if (!file.endsWith(".html")) continue;
-    const html = fs.readFileSync(file, "utf8");
-    const pattern = /<img\b([^>]*)>/gi;
-    let match;
-    while ((match = pattern.exec(html)) !== null) {
-      if (!/\balt\s*=/i.test(match[1])) {
-        violations.push(`${path.relative(output, file)}: ${match[0].slice(0, 100)}`);
-      }
-    }
-  }
-  assert.deepEqual(violations, [], "all img elements must carry an alt attribute");
+test('every generated personal site image has nonblank alt text', () => {
+  assertImageAlternatives(output);
 });

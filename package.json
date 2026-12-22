@@ -8,7 +8,10 @@
     "build": "pnpm --filter blog build",
     "build:css": "pnpm --filter blog build:css",
     "test": "pnpm --filter blog test",
-    "check": "pnpm --filter blog check"
+    "check": "pnpm --filter blog check && pnpm --filter personal check"
+  },
+  "devDependencies": {
+    "htmlparser2": "7.2.0"
   },
   "engines": {
     "node": ">=20"
