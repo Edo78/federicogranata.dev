@@ -90,6 +90,9 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      markdown-it:
+        specifier: 14.3.4
+        version: 14.3.4
       sharp:
         specifier: ^0.35.6
         version: 0.35.6

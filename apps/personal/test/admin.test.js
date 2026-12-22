@@ -42,6 +42,8 @@ test('admin is copied verbatim, not indexed, and loads pinned Decap and the loca
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.deepEqual([...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag), [
     '<script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous">',
+    '<script src="/js/markdown-it.min.js">',
+    '<script src="/js/markdown-image-alt.js">',
     '<script src="/js/admin.js">',
   ]);
   assert.doesNotMatch(built('index.html'), /identity\.js|netlify-identity/);
@@ -50,9 +52,12 @@ test('admin is copied verbatim, not indexed, and loads pinned Decap and the loca
 
 test('Decap rejects blank image alt text in pages and in the nested biography', async () => {
   let preSave;
-  vm.runInNewContext(built('js/admin.js'), {
+  const context = vm.createContext({
     CMS: { registerEventListener(event) { if (event.name === 'preSave') preSave = event.handler; } },
   });
+  for (const script of ['markdown-it.min.js', 'markdown-image-alt.js', 'admin.js']) {
+    vm.runInContext(built(`js/${script}`), context);
+  }
   const makeDraft = fields => {
     const data = { get: key => fields[key], getIn: keys => keys.reduce((value, key) => value?.[key], fields) };
     return { data, entry: { get: () => data } };
@@ -61,6 +66,8 @@ test('Decap rejects blank image alt text in pages and in the nested biography', 
   await assert.rejects(preSave(makeDraft({ profile: { description: '![   ](/img/test.png)' } })), /testo alternativo/);
   const valid = makeDraft({ profile: { description: '![Un ritratto](/img/test.png)' } });
   assert.equal(await preSave(valid), valid.data);
+  const example = makeDraft({ body: '`![](/img/example.png)`' });
+  assert.equal(await preSave(example), example.data);
 });
 
 test('CMS-shaped profile, homepage and page changes render independently', t => {

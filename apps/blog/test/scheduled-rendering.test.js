@@ -22,7 +22,7 @@ const ELEVENTY_BIN = resolveEleventyBin();
 const BEFORE = "2026-12-01T10:00:00.000Z";
 const DUE = "2026-12-01T10:01:00.000Z";
 
-function fixture(t, { advanceAtManifest = false } = {}) {
+function fixture(t, { advanceAtManifest = false, blankFutureCover = false } = {}) {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "blog-schedule-test-"));
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
   fs.cpSync(path.join(ROOT, "src"), path.join(workspace, "src"), { recursive: true });
@@ -62,7 +62,7 @@ tags: [javascript]
 published: ${published}
 pinned: false
 status: current
-date: ${date}
+date: ${date}${blankFutureCover && slug === "future-secret" ? '\ncover: /img/appunti-elettronici.jpg\ncoverAlt: "   "' : ""}
 ---
 Private article content for ${slug}.
 `);
@@ -85,6 +85,12 @@ Private article content for ${slug}.
     read: file => fs.readFileSync(path.join(output, file), "utf8"),
   };
 }
+
+test("production rejects a scheduled post with a blank cover alternative before its due date", t => {
+  const site = fixture(t, { blankFutureCover: true });
+  assert.throws(() => site.build(), /future-secret.*nonblank coverAlt/);
+  assert.equal(site.exists("scheduled.json"), false);
+});
 
 test("production does not emit future article pages or leak their content through public indexes", t => {
   const site = fixture(t);

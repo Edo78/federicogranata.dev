@@ -254,18 +254,6 @@ const CategoryTagsPreview = createClass({
 
 CMS.registerWidget("category-tags", CategoryTagsControl, CategoryTagsPreview);
 
-// Returns the markdown images that lack a meaningful alt attribute.
-function findMarkdownImagesWithoutAlt(markdown) {
-  const pattern = /!\[([^\]]*)\]\([^)]*\)|!\[([^\]]*)\]\[[^\]]*\]/g;
-  const missing = [];
-  let match;
-  while ((match = pattern.exec(markdown)) !== null) {
-    const alt = (match[1] !== undefined ? match[1] : match[2] !== undefined ? match[2] : '').trim();
-    if (!alt) missing.push(match[0]);
-  }
-  return missing;
-}
-
 // Validate against the saved draft too, even if a control has not mounted yet.
 CMS.registerEventListener({
   name: "preSave",
@@ -280,9 +268,11 @@ CMS.registerEventListener({
     }
 
     // Body: every markdown image must carry a meaningful alt text.
-    const body = String(data.get("body") || "");
-    if (findMarkdownImagesWithoutAlt(body).length > 0) {
-      throw new Error("Ogni immagine nel corpo dell'articolo deve avere un testo alternativo significativo.");
+    const categories = data.get("categories") || [];
+    const markdownFields = [data.get("body"), data.getIn?.(["site", "emptyStateText"])];
+    for (const category of categories) markdownFields.push(category.get("emptyText"));
+    if (markdownFields.some(hasBlankMarkdownImageAlt)) {
+      throw new Error("Ogni immagine nel contenuto deve avere un testo alternativo significativo.");
     }
 
     // Tags: keep only valid topics for the selected category.

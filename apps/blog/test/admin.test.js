@@ -47,7 +47,7 @@ function loadEditor(fetchOptions = {}) {
       return backend;
     },
   }]));
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../src/public/js/admin.js"), "utf8"), {
+  const context = vm.createContext({
     createClass: definition => definition,
     h: (type, props, ...children) => ({
       type,
@@ -71,6 +71,9 @@ function loadEditor(fetchOptions = {}) {
       registerPreviewTemplate: (name, preview) => { previews[name] = preview; },
     },
   });
+  for (const script of ["markdown-it.min.js", "markdown-image-alt.js", "admin.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, "../_site/js", script), "utf8"), context);
+  }
   return { widgets, events, previews, backends, initialized, root, notices, flushFrame: () => frames.splice(0).forEach(callback => callback()) };
 }
 
@@ -274,4 +277,6 @@ test("preSave rejects markdown body images without alt and accepts those with al
   await assert.doesNotReject(() => events.preSave(makeEntry("![Una didascalia](img/foto.jpg)")));
   await assert.rejects(events.preSave(makeEntry("![][ref]\n\n[ref]: img/foto.jpg")), /testo alternativo/i);
   await assert.doesNotReject(() => events.preSave(makeEntry("Paragrafo senza immagini.")));
+  await assert.doesNotReject(() => events.preSave(makeEntry("`![](/img/example.png)`\n\n```md\n![](/img/example.png)\n```")));
+  await assert.rejects(events.preSave(makeEntry("![&nbsp;](/img/example.png)")), /testo alternativo/i);
 });

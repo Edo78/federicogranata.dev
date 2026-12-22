@@ -70,6 +70,7 @@ pinned: true
 status: current
 date: 2025-01-02T12:00:00Z
 cover: /img/lalba-di-una-nuova-era.jpg
+coverAlt: Test cover
 ---
 Featured content with a cover.
 `
@@ -104,6 +105,7 @@ pinned: true
 status: current
 date: 2025-01-01T12:00:00Z
 cover: /img/wide-cover.png
+coverAlt: Wide test cover
 ---
 Wide cover content.
 `);
