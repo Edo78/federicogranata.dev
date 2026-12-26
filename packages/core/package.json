@@ -13,6 +13,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "js-yaml": "4.3.2",
     "luxon": "^3.7.2",
+    "markdown-it": "14.3.4",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3"
   }

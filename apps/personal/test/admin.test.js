@@ -5,6 +5,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const vm = require('node:vm');
 const { test } = require('node:test');
 const yaml = require('js-yaml');
 
@@ -32,7 +33,7 @@ test('Decap keeps the homepage fixed and enables independent personal pages', ()
   assert.ok(pages.fields.every(field => field.name !== 'permalink'));
 });
 
-test('admin is copied verbatim, not indexed, and only loads pinned Decap', () => {
+test('admin is copied verbatim, not indexed, and loads pinned Decap and the local validator', () => {
   for (const file of ['admin/index.html', 'admin/config.yml']) {
     assert.equal(built(file), read(path.join(app, 'src', file)));
   }
@@ -41,8 +42,32 @@ test('admin is copied verbatim, not indexed, and only loads pinned Decap', () =>
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.deepEqual([...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag), [
     '<script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous">',
+    '<script src="/js/markdown-it.min.js">',
+    '<script src="/js/markdown-image-alt.js">',
+    '<script src="/js/admin.js">',
   ]);
   assert.doesNotMatch(built('index.html'), /identity\.js|netlify-identity/);
+  assert.equal(built('js/admin.js'), read(path.join(app, 'src/public/js/admin.js')));
+});
+
+test('Decap rejects blank image alt text in pages and in the nested biography', async () => {
+  let preSave;
+  const context = vm.createContext({
+    CMS: { registerEventListener(event) { if (event.name === 'preSave') preSave = event.handler; } },
+  });
+  for (const script of ['markdown-it.min.js', 'markdown-image-alt.js', 'admin.js']) {
+    vm.runInContext(built(`js/${script}`), context);
+  }
+  const makeDraft = fields => {
+    const data = { get: key => fields[key], getIn: keys => keys.reduce((value, key) => value?.[key], fields) };
+    return { data, entry: { get: () => data } };
+  };
+  await assert.rejects(preSave(makeDraft({ body: '![](/img/test.png)' })), /testo alternativo/);
+  await assert.rejects(preSave(makeDraft({ profile: { description: '![   ](/img/test.png)' } })), /testo alternativo/);
+  const valid = makeDraft({ profile: { description: '![Un ritratto](/img/test.png)' } });
+  assert.equal(await preSave(valid), valid.data);
+  const example = makeDraft({ body: '`![](/img/example.png)`' });
+  assert.equal(await preSave(example), example.data);
 });
 
 test('CMS-shaped profile, homepage and page changes render independently', t => {

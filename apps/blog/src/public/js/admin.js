@@ -259,6 +259,23 @@ CMS.registerEventListener({
   name: "preSave",
   handler: async ({ entry }) => {
     const data = entry.get("data");
+
+    // Cover alt: required when a cover image is set.
+    const cover = data.get("cover");
+    const coverAlt = (data.get("coverAlt") || "").trim();
+    if (cover && !coverAlt) {
+      throw new Error("Il testo alternativo è obbligatorio quando è presente un'immagine di copertina.");
+    }
+
+    // Body: every markdown image must carry a meaningful alt text.
+    const categories = data.get("categories") || [];
+    const markdownFields = [data.get("body"), data.getIn?.(["site", "emptyStateText"])];
+    for (const category of categories) markdownFields.push(category.get("emptyText"));
+    if (markdownFields.some(hasBlankMarkdownImageAlt)) {
+      throw new Error("Ogni immagine nel contenuto deve avere un testo alternativo significativo.");
+    }
+
+    // Tags: keep only valid topics for the selected category.
     const category = data.get("category");
     if (!category) return data;
     const taxonomy = await loadTaxonomy();

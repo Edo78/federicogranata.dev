@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const { assertImageAlternatives } = require('../../../test/image-alt-check.js');
 
 const app = path.join(__dirname, '..');
 const output = path.join(app, '_site');
@@ -136,4 +137,8 @@ test('only production allows indexing, using separate temporary output directori
   assert.deepEqual(production.match(/<meta\b[^>]*\bname="robots"[^>]*>/g) ?? [], []);
   assert.deepEqual(preview.match(/<meta\b[^>]*\bname="robots"[^>]*>/g), ['<meta name="robots" content="noindex, follow">']);
   assert.match(preview, /rel="canonical" href="https:\/\/federicogranata\.dev\/"/);
+});
+
+test('every generated personal site image has nonblank alt text', () => {
+  assertImageAlternatives(output);
 });

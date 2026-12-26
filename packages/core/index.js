@@ -10,6 +10,9 @@ const createImageRenderer = require('./helpers/image');
 
 module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
   eleventyConfig.addPassthroughCopy({ [path.join(__dirname, 'fonts')]: '/fonts' });
+  const markdownDist = path.join(path.dirname(require.resolve('markdown-it/package.json')), 'dist');
+  eleventyConfig.addPassthroughCopy({ [path.join(markdownDist, 'markdown-it.min.js')]: '/js/markdown-it.min.js' });
+  eleventyConfig.addPassthroughCopy({ [path.join(__dirname, 'helpers/markdown-image-alt.js')]: '/js/markdown-image-alt.js' });
   eleventyConfig.addPlugin(syntaxHighlight);
   eleventyConfig.addPlugin(pluginRss);
 
@@ -47,7 +50,7 @@ module.exports = function corePlugin(eleventyConfig, { settings } = {}) {
     mdLib.set({ html: false, linkify: false });
     mdLib.renderer.rules.image = function (tokens, idx) {
       const src = escapeAttribute(tokens[idx].attrGet('src') || '');
-      const alt = escapeAttribute(tokens[idx].content || '');
+      const alt = escapeAttribute(mdLib.utils.unescapeAll(tokens[idx].content || ''));
       return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
     };
   });

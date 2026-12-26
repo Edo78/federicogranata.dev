@@ -239,7 +239,7 @@ test("canonical page and image URLs stay absolute and consistent when the site U
     fs.writeFileSync(path.join(workspace, "src/assets/images/canonical-cover.svg"),
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><rect width="320" height="320" fill="#d1ad7a"/></svg>');
     const file = path.join(posts, "technical-note.md");
-    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("published: true", "cover: /img/canonical-cover.svg\npublished: true"));
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("published: true", "cover: /img/canonical-cover.svg\ncoverAlt: Rectangle\npublished: true"));
   });
   const html = site.html("tecnologia/technical-note/index.html");
   const schema = structuredData(html);

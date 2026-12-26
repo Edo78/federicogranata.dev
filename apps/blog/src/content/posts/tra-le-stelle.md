@@ -13,6 +13,7 @@ pinned: true
 status: current
 date: 2026-11-27T16:43:00.000+01:00
 cover: /img/copertina_tra_le_stelle.png
+coverAlt: "Una figura inginocchiata su una collina, sotto un cielo di stelle cadenti, davanti a un bagliore rossastro."
 attachments:
   - file: /files/tra-le-stelle-v2.pdf
   - file: /files/tra-le-stelle-v2.epub

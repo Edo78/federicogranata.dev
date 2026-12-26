@@ -130,6 +130,9 @@ function validatePost(data, categorySlugs, formatValues = new Set(), categoryTop
   if (data.coverAlt !== undefined) {
     assert(typeof data.coverAlt === "string", `post '${data.title}' has an invalid coverAlt`);
   }
+  if (data.published && data.cover) {
+    assert(data.coverAlt?.trim(), `post '${data.title}' must define nonblank coverAlt`);
+  }
   if (data.attachments != null) {
     assert(Array.isArray(data.attachments), `post '${data.title}' attachments must be an array`);
     for (const attachment of data.attachments) {

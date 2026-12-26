@@ -38,7 +38,7 @@
 
       {% if pinnedPost.data.cover %}
       <div class="feature-media">
-        {% image pinnedPost.data.cover, "", "feature", true %}
+        {% image pinnedPost.data.cover, pinnedPost.data.coverAlt or "", "feature", true %}
       </div>
       {% endif %}
     </div>
