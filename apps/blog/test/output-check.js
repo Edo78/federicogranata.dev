@@ -14,6 +14,12 @@ test("the privacy notice is published and linked from the blog footer", () => {
   }
   assert.match(article, /<h2>1\. Titolare del trattamento<\/h2>/);
   assert.match(article, /href="mailto:privacy@federicogranata\.dev"/);
+  assert.equal(
+    article.match(/Ultimo aggiornamento:/g)?.length,
+    1,
+    "the privacy notice must show exactly one last-updated date"
+  );
+  assert.doesNotMatch(article, /Versione pubblicata|Ultima revisione/);
   const home = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
   const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
   assert.match(footer ?? "", /<a href="\/privacy\/"[^>]*>Privacy<\/a>/);
