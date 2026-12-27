@@ -96,6 +96,20 @@
     const status = section.querySelector("[data-comments-status]");
     const list = section.querySelector("[data-comments-list]");
     button.hidden = false;
+    if (typeof IntersectionObserver === "function") {
+      const observer = new IntersectionObserver((entries, self) => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        self.disconnect();
+        if (typeof window.goatcounter?.count === "function") {
+          window.goatcounter.count({
+            path: "comments-in-view",
+            title: location.pathname,
+            event: true,
+          });
+        }
+      }, { rootMargin: "0px", threshold: 0.1 });
+      observer.observe(section);
+    }
     button.addEventListener("click", async () => {
       button.disabled = true;
       status.textContent = "Caricamento delle risposte…";

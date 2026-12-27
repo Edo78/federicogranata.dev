@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { createHandler } = require("../netlify/functions/mastodon-comments");
 
 const data = {
@@ -45,4 +48,100 @@ test("unavailable, deleted and invalid remote threads return retryable errors wi
     assert.equal(response.headers["Cache-Control"], "no-store");
     assert.ok(!response.body.includes("sensitive"));
   }
+});
+
+test("load-comments button exposes a GoatCounter click event hook", () => {
+  const partial = fs.readFileSync(
+    path.join(__dirname, "../../../packages/core/partials/mastodon-comments.njk"),
+    "utf8",
+  );
+  assert.match(partial, /data-load-comments[^>]*data-goatcounter-click="load-comments"/);
+});
+
+test("comments section records a GoatCounter event the first time it enters the viewport", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "../src/public/js/mastodon-comments.js"),
+    "utf8",
+  );
+
+  const observedTargets = [];
+  let observerCallback = null;
+  class FakeIntersectionObserver {
+    constructor(cb) { observerCallback = cb; }
+    observe(target) { observedTargets.push(target); }
+    disconnect() {}
+  }
+
+  const button = { addEventListener() {}, hidden: true };
+  const section = {
+    dataset: { article: "x" },
+    querySelector(selector) {
+      if (selector === "[data-load-comments]") return button;
+      if (selector === "[data-comments-status]") return { textContent: "" };
+      if (selector === "[data-comments-list]") return { replaceChildren() {} };
+      return null;
+    },
+  };
+  const gcCalls = [];
+  const context = {
+    document: {
+      querySelectorAll: selector =>
+        selector === "[data-mastodon-discussion]" ? [section] : [],
+    },
+    window: { goatcounter: { count: options => gcCalls.push(options) } },
+    location: { pathname: "/post/" },
+    IntersectionObserver: FakeIntersectionObserver,
+    URLSearchParams,
+    AbortSignal: { timeout: () => null },
+  };
+  vm.runInNewContext(source, context);
+
+  assert.equal(observedTargets.length, 1);
+  assert.equal(observedTargets[0], section);
+
+  const disconnected = [];
+  observerCallback([{ isIntersecting: false }], { disconnect: () => disconnected.push("early") });
+  assert.equal(gcCalls.length, 0);
+  assert.equal(disconnected.length, 0);
+
+  observerCallback([{ isIntersecting: true }], { disconnect: () => disconnected.push("hit") });
+  assert.equal(gcCalls.length, 1);
+  assert.equal(gcCalls[0].path, "comments-in-view");
+  assert.equal(gcCalls[0].title, "/post/");
+  assert.equal(gcCalls[0].event, true);
+  assert.deepEqual(disconnected, ["hit"]);
+
+  observerCallback([{ isIntersecting: true }], { disconnect: () => disconnected.push("again") });
+  assert.equal(gcCalls.length, 2,
+    "the observer is disconnected by the caller; the client does not track its own state");
+});
+
+test("comments viewport tracking is silently skipped when IntersectionObserver is missing", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "../src/public/js/mastodon-comments.js"),
+    "utf8",
+  );
+  const button = { addEventListener() {}, hidden: true };
+  const section = {
+    dataset: { article: "x" },
+    querySelector(selector) {
+      if (selector === "[data-load-comments]") return button;
+      if (selector === "[data-comments-status]") return { textContent: "" };
+      if (selector === "[data-comments-list]") return { replaceChildren() {} };
+      return null;
+    },
+  };
+  const gcCalls = [];
+  const context = {
+    document: {
+      querySelectorAll: selector =>
+        selector === "[data-mastodon-discussion]" ? [section] : [],
+    },
+    window: { goatcounter: { count: options => gcCalls.push(options) } },
+    location: { pathname: "/post/" },
+    URLSearchParams,
+    AbortSignal: { timeout: () => null },
+  };
+  assert.doesNotThrow(() => vm.runInNewContext(source, context));
+  assert.equal(gcCalls.length, 0);
 });
