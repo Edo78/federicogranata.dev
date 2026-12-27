@@ -75,14 +75,15 @@
          {% if siteShell.feed %}<p class="text-sm leading-relaxed text-text-soft">Aggiornamenti via <a href="/feed.xml" class="text-link">Atom</a>, senza algoritmi.</p>{% endif %}
       </div>
 
-       {% if siteShell.social or siteShell.profileUrl %}
+        {% if siteShell.social or siteShell.profileUrl or siteShell.privacyUrl %}
        <div class="flex flex-wrap gap-3 text-sm">
          {% if siteShell.social %}
         <a href="{{ settings.site.author.social.github | safeUrl }}" class="nav-link">GitHub</a>
         <a href="{{ settings.site.author.social.mastodon | safeUrl }}" class="nav-link" rel="me">Mastodon</a>
         {% if settings.site.author.social.linkedin %}<a href="{{ settings.site.author.social.linkedin | safeUrl }}" class="nav-link" rel="me">LinkedIn</a>{% endif %}
          {% endif %}
-         {% if siteShell.profileUrl %}<a href="{{ siteShell.profileUrl | safeUrl }}" class="nav-link">Chi sono</a>{% endif %}
+          {% if siteShell.profileUrl %}<a href="{{ siteShell.profileUrl | safeUrl }}" class="nav-link">Chi sono</a>{% endif %}
+          {% if siteShell.privacyUrl %}<a href="{{ siteShell.privacyUrl | safeUrl }}" class="nav-link">Privacy</a>{% endif %}
        </div>
        {% endif %}
     </div>

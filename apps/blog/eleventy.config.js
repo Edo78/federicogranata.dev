@@ -12,7 +12,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPlugin(corePlugin, { settings });
   configureBlog(eleventyConfig, settings);
   eleventyConfig.addGlobalData('siteShell', {
-    icons: true, feed: true, social: true, profileUrl: '/about-me/', scripts: ['/js/site.js'],
+    icons: true, feed: true, social: true, profileUrl: '/about-me/', privacyUrl: '/privacy/', scripts: ['/js/site.js'],
   });
 
   eleventyConfig.addPassthroughCopy({ 'src/public': '/' });

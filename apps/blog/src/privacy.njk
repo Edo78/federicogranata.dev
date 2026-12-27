@@ -1,0 +1,104 @@
+---
+layout: layouts/page.njk
+title: Informativa Privacy e Cookie
+permalink: /privacy/
+eleventyExcludeFromCollections: true
+description: Come il sito tratta i dati di navigazione, quali servizi di terze parti sono coinvolti e quali diritti ha il visitatore.
+updated: '2026-12-27'
+date: '2026-12-27'
+---
+{% set policy %}
+_Ultima revisione del testo: {{ updated | readableDate }}_
+
+_Versione pubblicata: {{ page.date | readableDate }}_
+
+Questa informativa, resa ai sensi dell’**art. 13 GDPR**, descrive come il sito **federicogranata.dev** (di seguito «il sito») tratta i dati dei visitatori, in conformità al Regolamento (UE) 2016/679 (GDPR) e al d.lgs. 196/2003 («Codice Privacy»). Il sito è un blog personale, senza finalità commerciali, senza pubblicità, senza newsletter e senza form di contatto.
+
+## 1. Titolare del trattamento
+
+**Federico Granata** — persona fisica. Contatto per qualsiasi richiesta in materia di protezione dei dati: [privacy@federicogranata.dev](mailto:privacy@federicogranata.dev).
+
+Non è nominato un Responsabile della Protezione dei Dati (DPO), non essendo obbligatorio ai sensi dell’art. 37 GDPR per un trattamento di questo tipo.
+
+## 2. Tipi di dati trattati e finalità
+
+### 2.1 Dati di navigazione (log tecnici)
+
+Quando visiti il sito, il fornitore di hosting registra automaticamente alcune informazioni tecniche indispensabili al funzionamento del servizio: indirizzo IP, user-agent del browser, pagina richiesta, timestamp, codice di risposta.
+
+- **Finalità**: erogazione del sito, sicurezza, diagnostica di errori.
+- **Base giuridica**: legittimo interesse del titolare a fornire e proteggere il servizio (art. 6.1.f GDPR).
+- **Conservazione**: secondo le policy del fornitore di hosting (Netlify).
+
+### 2.2 Statistiche di audience aggregate
+
+Per capire quali contenuti vengono letti, il sito usa **GoatCounter**, un servizio di analytics che non utilizza cookie né localStorage. Il servizio usa un identificatore temporaneo derivato da IP e user-agent e raccoglie URL visitato, referrer, paese e tipo di browser. Può registrare **eventi tecnici aggregati** (es. click sul pulsante di caricamento dei commenti Mastodon, prima visualizzazione della sezione commenti), utilizzati esclusivamente per migliorare l’interfaccia.
+
+- **Finalità**: analisi statistica aggregata dell’audience.
+- **Base giuridica**: legittimo interesse (art. 6.1.f GDPR). Il servizio non archivia informazioni nel dispositivo del visitatore.
+- **Conservazione**: statistiche di eventi e visualizzazioni conservate sul servizio GoatCounter secondo la configurazione del titolare.
+
+### 2.3 Caricamento dei commenti Mastodon
+
+Alcuni articoli espongono un pulsante **«Carica le risposte»**. Quando il visitatore lo preme, il sito invoca una Netlify Function, che interroga l’[istanza Mastodon del titolare](https://mastodon.uno/) per ottenere le risposte pubbliche al post associato all’articolo.
+
+- L’indirizzo IP del visitatore è visibile a Netlify, ma non viene inoltrato all’istanza Mastodon, che riceve la richiesta dal server del sito.
+- Vengono mostrate esclusivamente risposte pubbliche.
+- Il titolare non registra i dati del visitatore per questa funzionalità; per i log tecnici del fornitore si veda il punto 2.1.
+
+- **Finalità**: mostrare la conversazione pubblica legata all’articolo.
+- **Base giuridica**: legittimo interesse all’arricchimento del contenuto editoriale, su azione esplicita dell’utente (art. 6.1.f GDPR).
+
+## 3. Servizi di terze parti
+
+| Fornitore | Ruolo | Dati trattati |
+|---|---|---|
+| **Netlify, Inc.** | Hosting, CDN e Serverless Functions | Log di accesso e dati tecnici delle richieste alle funzioni |
+| **Cloudflare, Inc.** | Proxy del sottodominio delle statistiche, Workers programmati ed Email Routing | Metadati di rete; inoltro dei messaggi inviati all’indirizzo privacy |
+| **GoatCounter** | Statistiche di navigazione senza cookie | Identificatore temporaneo, URL, referrer, paese e tipo di browser |
+| **GitHub, Inc.** | Repository del codice e automazioni di pubblicazione | Nessun dato del visitatore; solo automazioni interne |
+| **Mastodon.uno** | Fonte dei commenti pubblici | Nessun dato del visitatore inoltrato; le chiamate partono dal server |
+
+Il pannello di amministrazione (`/admin/`), non destinato ai visitatori, usa **unpkg.com** per caricare il CMS Decap. Il sito pubblico non integra Google Analytics, Meta Pixel, embed di piattaforme social, network pubblicitari, sistemi di remarketing, chatbot o form di contatto.
+
+## 4. Cookie
+
+Il sito **non utilizza cookie di profilazione né di statistica** e non mostra un banner di consenso. Eventuali cookie tecnici del fornitore di hosting sono destinati a finalità operative del servizio, come il bilanciamento del carico o la protezione da abusi.
+
+## 5. Base giuridica
+
+Il trattamento descritto al punto 2 si fonda sul **legittimo interesse** del titolare (art. 6.1.f GDPR) a fornire e proteggere il servizio, conoscere in forma aggregata l’interesse del pubblico per i contenuti e mostrare la conversazione pubblica relativa agli articoli. Il sito non utilizza tecnologie di profilazione.
+
+## 6. Trasferimento dei dati fuori dall’Unione Europea
+
+Alcuni fornitori elencati al punto 3 hanno sede negli Stati Uniti. Per i trasferimenti applicabili, le garanzie possono includere il **Data Privacy Framework UE–Stati Uniti** (decisione di adeguatezza della Commissione europea del 10/07/2023) o le **Clausole Contrattuali Tipo** (SCC), secondo il fornitore e il servizio. Per informazioni sulle garanzie applicabili, scrivi al titolare.
+
+## 7. Conservazione
+
+I dati tecnici di navigazione sono conservati per il tempo necessario alle finalità indicate. Per i log di hosting valgono le policy del fornitore; le statistiche GoatCounter sono conservate in forma aggregata secondo la configurazione del servizio.
+
+## 8. Diritti dell’interessato
+
+Ai sensi degli articoli 15–22 GDPR, il visitatore ha diritto di:
+
+- accedere ai propri dati personali e ottenerne copia;
+- rettificarli, se inesatti;
+- ottenerne la cancellazione, quando applicabile;
+- chiedere la limitazione del trattamento o opporsi al trattamento fondato sul legittimo interesse;
+- proporre reclamo al [Garante per la Protezione dei Dati Personali](https://www.garanteprivacy.it).
+
+Le statistiche aggregate non sono ricollegabili al singolo visitatore; non è quindi possibile estrarne dati individuali. Le richieste vanno inviate a [privacy@federicogranata.dev](mailto:privacy@federicogranata.dev).
+
+## 9. Decisioni automatizzate e profilazione
+
+Il sito non effettua decisioni automatizzate né profilazione ai sensi dell’art. 22 GDPR.
+
+## 10. Minori
+
+Il sito non è diretto a minori di 14 anni e non raccoglie consapevolmente dati di minori.
+
+## 11. Modifiche all’informativa
+
+Questa informativa può essere aggiornata per riflettere modifiche al sito o all’infrastruttura. La data in cima indica l’ultima revisione del testo. Le versioni precedenti sono tracciate nello storico del repository pubblico su GitHub.
+{% endset %}
+{{ policy | markdownify | safe }}
