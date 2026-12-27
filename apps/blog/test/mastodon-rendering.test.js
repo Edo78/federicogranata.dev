@@ -29,7 +29,7 @@ test("deployed articles render only recorded discussions with a no-JS fallback a
   const html = read("tecnologia/appunti-elettronici/index.html");
   assert.match(html, /data-mastodon-discussion data-article="appunti-elettronici"/);
   assert.match(html, /href="https:\/\/social.example\/@bot\/99"/);
-  assert.match(html, /data-load-comments hidden/);
+  assert.match(html, /data-load-comments data-goatcounter-click="load-comments" hidden/);
   assert.match(html, /<noscript><p[^>]*>Puoi leggere e scrivere/);
   assert.match(html, /src="\/js\/mastodon-comments.js" defer/);
   assert.doesNotMatch(read("tecnologia/creare-prototipi-e-non-solo/index.html"), /data-mastodon-discussion/);
