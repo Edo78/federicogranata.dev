@@ -32,4 +32,9 @@ eleventyExcludeFromCollections: true
     <loc>{{ staticPage.url | canonicalUrl }}</loc>
   </url>
   {% endfor %}
+  {% if siteShell.privacyUrl %}
+  <url>
+    <loc>{{ siteShell.privacyUrl | canonicalUrl }}</loc>
+  </url>
+  {% endif %}
 </urlset>

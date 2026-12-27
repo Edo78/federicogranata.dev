@@ -5,6 +5,26 @@ const path = require("node:path");
 
 const OUTPUT_DIR = path.join(__dirname, "..", "_site");
 
+test("the privacy notice is published and linked from the blog footer", () => {
+  const notice = fs.readFileSync(path.join(OUTPUT_DIR, "privacy/index.html"), "utf8");
+  const article = notice.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(article, "the privacy notice must render in the page layout");
+  for (const text of ["GoatCounter", "Netlify", "Cloudflare", "art. 13", "Mastodon"]) {
+    assert.ok(article.includes(text), `the privacy notice must mention ${text}`);
+  }
+  assert.match(article, /<h2>1\. Titolare del trattamento<\/h2>/);
+  assert.match(article, /href="mailto:privacy@federicogranata\.dev"/);
+  assert.equal(
+    article.match(/Ultimo aggiornamento:/g)?.length,
+    1,
+    "the privacy notice must show exactly one last-updated date"
+  );
+  assert.doesNotMatch(article, /Versione pubblicata|Ultima revisione/);
+  const home = fs.readFileSync(path.join(OUTPUT_DIR, "index.html"), "utf8");
+  const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.match(footer ?? "", /<a href="\/privacy\/"[^>]*>Privacy<\/a>/);
+});
+
 test("the blog no longer publishes a profile page and articles preserve the existing Person identity", () => {
   const schemaFrom = html => {
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
